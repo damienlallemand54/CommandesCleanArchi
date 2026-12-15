@@ -38,6 +38,6 @@ Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 
 Les dépendances pointent toujours vers le centre (Domain).
 
-## Pile
+## Stack technique
 
 .NET 11, C#, xUnit v3 (Microsoft.Testing.Platform). Version du SDK fixée par `global.json`.
