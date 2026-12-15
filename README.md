@@ -12,7 +12,8 @@ Service Commandes et portail de réservation du réseau des médiathèques, en C
 
   Une ligne commençant par `11.0.` doit apparaître.
 - Git.
-- Accès à internet au premier lancement (téléchargement des paquets NuGet).
+- Pour le portail seulement (tests front et démo) : [Node.js](https://nodejs.org) 22.22.2 minimum, 26 LTS recommandée. Les versions impaires (23, 25) ne conviennent pas. Vérifier avec `node --version`. Les tests C# n'en ont pas besoin.
+- Accès à internet au premier lancement (téléchargement des paquets NuGet et npm).
 
 Aucun Docker, aucune base de données, aucun serveur à installer.
 
@@ -28,24 +29,20 @@ Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 
 ## Tester le portail
 
-Les tests du portail (Vitest et Testing Library) se lancent à part, avec Node.js :
+Après le clone, installer une fois les paquets du portail, puis lancer ses tests (Vitest et Testing Library) et son lint (oxlint) :
 
 ```
 cd src/Mediatheques.Web
-npm install
+npm ci
 npm test
+npm run lint
 ```
 
 ## Lancer la démo
 
-La démo a besoin en plus de [Node.js](https://nodejs.org) (version 22 ou plus récente, vérifier avec `node --version`). Les tests C#, eux, n'en ont pas besoin. Après le clone, installer une fois les paquets du portail :
+Les paquets du portail doivent être installés (`npm ci`, voir plus haut).
 
-```
-cd src/Mediatheques.Web
-npm install
-```
-
-**Dans VS Code** (extension C#) : onglet Run & Debug, configuration **Démo Médiathèques**, puis `F5`. L'Api démarre en debug, le portail tourne avec Vite (rechargement à chaud, appels `/api` relayés vers l'Api) et le navigateur s'ouvre sur http://localhost:5173.
+**Dans VS Code** (extension C#) : onglet Run & Debug, configuration **Démo Médiathèques**, puis `F5`. L'Api démarre en debug, le portail tourne avec Vite (rechargement à chaud, appels `/api` relayés vers l'Api). Le navigateur s'ouvre sur http://localhost:5173 dès que l'Api écoute.
 
 **En ligne de commande** : compiler le portail dans le `wwwroot` de l'Api, puis lancer l'Api et ouvrir http://localhost:5080.
 
@@ -72,8 +69,8 @@ Le publish compile le portail (`npm ci` puis `npm run build`) et l'embarque dans
 
 | Module | Règles (Domain) | Cas d'usage (Application) |
 |---|---|---|
-| Commandes | au moins une ligne, total calculé, statuts créée → payée → expédiée, annulation avant expédition | `CreerCommande`, `ConsulterCommande` |
-| Réservations | plafond de 5 réservations actives (étudiant) ou 10 (enseignant), pas deux réservations actives du même livre, annulation d'une réservation active | `RechercherLivres`, `ReserverLivre`, `ConsulterReservations`, `AnnulerReservation`, `ChoisirMediathequePreferee` |
+| Commandes | au moins une ligne, chaque ligne avec un produit, une quantité d'au moins 1 et un prix positif, total calculé, statuts créée → payée → expédiée, annulation avant expédition | `CreerCommande`, `ConsulterCommande` |
+| Réservations | plafond de 5 réservations actives (étudiant) ou 10 (enseignant), pas deux réservations actives du même livre, annulation d'une réservation active | `ListerUsagers`, `ListerMediatheques`, `RechercherLivres`, `ReserverLivre`, `ConsulterReservations`, `AnnulerReservation`, `ChoisirMediathequePreferee` |
 
 ## Organisation
 
@@ -86,7 +83,7 @@ Un monolithe modulaire (slide 39) : deux modules indépendants, un seul déploie
 | `src/Commandes.Infrastructure` | Dépôts en mémoire et SQLite | Commandes.Application, Commandes.Domain |
 | `src/Reservations.Domain` | Règles des réservations (quota, doublon) | rien |
 | `src/Reservations.Application` | Cas d'usage, ports (catalogue, usagers, dépôt), DTO | Reservations.Domain |
-| `src/Reservations.Infrastructure` | Catalogue de démo, annuaire des usagers et dépôt de réservations, en mémoire et SQLite | Reservations.Application, Reservations.Domain |
+| `src/Reservations.Infrastructure` | Catalogue de démo en mémoire ; annuaire des usagers et dépôt de réservations, en mémoire et SQLite | Reservations.Application, Reservations.Domain |
 | `src/Mediatheques.Api` | Racine de composition (`Program.cs`), routes, sert le portail compilé | tous |
 | `src/Mediatheques.Web` | Portail React (TypeScript, Vite, shadcn/ui), client de l'API | l'API HTTP seulement |
 | `tests/Commandes.Tests` | Tests du module Commandes | les projets Commandes |
