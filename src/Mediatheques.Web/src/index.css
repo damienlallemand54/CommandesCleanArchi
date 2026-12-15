@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Pas de mode sombre : les styles dark: des composants ne s'appliquent qu'avec une classe .dark, jamais posée. */
+@custom-variant dark (&:is(.dark *));
+
+/* Direction graphique du réseau des médiathèques : papier, encre, vert de bibliothèque, titres en serif. */
+
+@theme inline {
+  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --color-papier-fonce: var(--papier-fonce);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+}
+
+:root {
+  --radius: 0.5rem;
+  --background: #f6f3ec;
+  --foreground: #1e2622;
+  --card: #fffdf8;
+  --card-foreground: #1e2622;
+  --popover: #fffdf8;
+  --popover-foreground: #1e2622;
+  --primary: #1f5641;
+  --primary-foreground: #fbfaf6;
+  --secondary: #e4ede7;
+  --secondary-foreground: #1f5641;
+  --muted: #efeae0;
+  --muted-foreground: #66706a;
+  --accent: #e4ede7;
+  --accent-foreground: #17432f;
+  --destructive: #a3361f;
+  --border: #ddd6c8;
+  --input: #d3cab8;
+  --ring: #1f5641;
+  --papier-fonce: #ece6d9;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+  }
+}
