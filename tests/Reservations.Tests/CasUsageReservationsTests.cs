@@ -33,6 +33,55 @@ public class CasUsageReservationsTests
     private ResultatReservation Reserver(string usager, string livre, string retrait = "m1") =>
         Reserver().Executer(new DemandeReservation(usager, livre, retrait));
 
+    private ResultatChoixMediatheque? Choisir(string usager, string mediatheque) =>
+        new ChoisirMediathequePreferee(_catalogue, _usagers).Executer(usager, mediatheque);
+
+    // Médiathèque préférée
+
+    [Fact]
+    public void Sans_lieu_precise_le_retrait_se_fait_dans_la_mediatheque_preferee()
+    {
+        Reserver().Executer(new DemandeReservation("lea", "L1"));
+
+        var reservation = Assert.Single(Consulter().Executer("lea")!.Reservations);
+        Assert.Equal("Médiathèque des Tilleuls", reservation.Retrait.Nom);
+    }
+
+    [Fact]
+    public void Le_lieu_de_retrait_peut_etre_change_pour_une_reservation()
+    {
+        Reserver().Executer(new DemandeReservation("lea", "L1", "m2"));
+
+        Assert.Equal("Médiathèque de la Gare", Assert.Single(Consulter().Executer("lea")!.Reservations).Retrait.Nom);
+    }
+
+    [Fact]
+    public void Choisir_sa_mediatheque_preferee_change_le_lieu_de_retrait_par_defaut()
+    {
+        var choix = Choisir("lea", "m2");
+        Reserver().Executer(new DemandeReservation("lea", "L1"));
+
+        Assert.True(choix!.Accepte);
+        Assert.Equal("m2", new ListerUsagers(_usagers).Executer().Single(u => u.Id == "lea").MediathequePrefereeId);
+        Assert.Equal("Médiathèque de la Gare", Assert.Single(Consulter().Executer("lea")!.Reservations).Retrait.Nom);
+    }
+
+    [Fact]
+    public void Choisir_une_mediatheque_inconnue_est_refuse_et_la_preference_ne_change_pas()
+    {
+        var choix = Choisir("lea", "m99");
+
+        Assert.False(choix!.Accepte);
+        Assert.Equal(MotifRefusReservation.MediathequeInconnue, choix.Motif);
+        Assert.Equal("m1", _usagers.Trouver("lea")!.MediathequePrefereeId);
+    }
+
+    [Fact]
+    public void Choisir_pour_un_usager_inconnu_renvoie_absent()
+    {
+        Assert.Null(Choisir("inconnu", "m2"));
+    }
+
     // Réserver
 
     [Fact]

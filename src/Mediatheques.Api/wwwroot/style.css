@@ -426,3 +426,22 @@ select:focus { outline: none; border-color: var(--vert); box-shadow: 0 0 0 3px v
   .reservation-choix select { min-width: 0; width: 100%; }
   .reservation-choix label { width: 100%; }
 }
+
+/* Ma médiathèque et lieu de retrait */
+
+.preference { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--doux); }
+.preference select { width: 100%; }
+.preference-message { margin: 8px 0 0; font-size: 13px; }
+.mes-reservations .preference-message:empty { display: none; }
+.mes-reservations > h2 { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--filet); }
+
+.retrait-zone { display: flex; flex-direction: column; gap: 6px; }
+.retrait-resume { margin: 0; color: var(--doux); }
+.retrait-resume strong { color: var(--encre); font-weight: 600; }
+.retrait-resume .changer { margin-left: 6px; }
+.retrait-choix { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--doux); }
+.retrait-choix select { min-width: 240px; }
+
+@media (max-width: 560px) {
+  .retrait-choix, .retrait-choix select { width: 100%; min-width: 0; }
+}

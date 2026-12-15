@@ -32,7 +32,7 @@ Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 dotnet run --project src/Mediatheques.Api
 ```
 
-Puis ouvrir http://localhost:5080 : le portail de réservation du réseau des médiathèques. Choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10), chercher un livre par titre ou auteur, le réserver, suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
+Puis ouvrir http://localhost:5080 : le portail de réservation du réseau des médiathèques. Choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
 
 Le formulaire du service Commandes reste disponible sur http://localhost:5080/commandes.html.
 
@@ -45,7 +45,7 @@ Les données sont stockées dans `src/Mediatheques.Api/mediatheques.db` (fichier
 | Module | Règles (Domain) | Cas d'usage (Application) |
 |---|---|---|
 | Commandes | au moins une ligne, total calculé, statuts créée → payée → expédiée, annulation avant expédition | `CreerCommande`, `ConsulterCommande` |
-| Réservations | plafond de 5 réservations actives (étudiant) ou 10 (enseignant), pas deux réservations actives du même livre, annulation d'une réservation active | `RechercherLivres`, `ReserverLivre`, `ConsulterReservations`, `AnnulerReservation` |
+| Réservations | plafond de 5 réservations actives (étudiant) ou 10 (enseignant), pas deux réservations actives du même livre, annulation d'une réservation active | `RechercherLivres`, `ReserverLivre`, `ConsulterReservations`, `AnnulerReservation`, `ChoisirMediathequePreferee` |
 
 ## Organisation
 
@@ -58,7 +58,7 @@ Un monolithe modulaire (slide 39) : deux modules indépendants, un seul déploie
 | `src/Commandes.Infrastructure` | Dépôts en mémoire et SQLite | Commandes.Application, Commandes.Domain |
 | `src/Reservations.Domain` | Règles des réservations (quota, doublon) | rien |
 | `src/Reservations.Application` | Cas d'usage, ports (catalogue, usagers, dépôt), DTO | Reservations.Domain |
-| `src/Reservations.Infrastructure` | Catalogue et usagers de démo, dépôts en mémoire et SQLite | Reservations.Application, Reservations.Domain |
+| `src/Reservations.Infrastructure` | Catalogue de démo, annuaire des usagers et dépôt de réservations, en mémoire et SQLite | Reservations.Application, Reservations.Domain |
 | `src/Mediatheques.Api` | Racine de composition (`Program.cs`), routes, pages web | tous |
 | `tests/Commandes.Tests` | Tests du module Commandes | les projets Commandes |
 | `tests/Reservations.Tests` | Tests du module Réservations | les projets Reservations |

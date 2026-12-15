@@ -6,7 +6,7 @@ namespace Reservations.Application;
 public sealed class ListerUsagers(IAnnuaireUsagers usagers)
 {
     public IReadOnlyList<UsagerDto> Executer() =>
-        usagers.Lister().Select(u => new UsagerDto(u.Id, u.Nom, u.Profil, u.MediathequeId)).ToList();
+        usagers.Lister().Select(u => new UsagerDto(u.Id, u.Nom, u.Profil, u.MediathequePrefereeId)).ToList();
 }
 
 public sealed class ListerMediatheques(ICatalogue catalogue)
