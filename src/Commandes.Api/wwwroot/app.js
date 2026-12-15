@@ -1,80 +1,101 @@
 // Présentation uniquement : la page envoie la saisie et affiche ce que le serveur répond.
-// Aucune règle métier ici, même le total vient du serveur.
+// Aucune règle métier ici, le total vient du serveur.
 
 const euros = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
 
-const STATUTS = { Creee: "Créée", Payee: "Payée", Expediee: "Expédiée", Annulee: "Annulée" };
+const ETAPES = ["Creee", "Payee", "Expediee"];
 
 const MOTIFS = {
-  AucuneLigne: "Ajoutez au moins une ligne",
-  ProduitManquant: "Chaque ligne doit avoir un produit",
-  QuantiteInvalide: "La quantité doit valoir au moins 1",
-  PrixInvalide: "Le prix unitaire doit être supérieur à 0",
+  AucuneLigne: "Ajoutez au moins un livre",
+  ProduitManquant: "Indiquez le titre ou l'ISBN de chaque livre",
+  QuantiteInvalide: "Commandez au moins un exemplaire par livre",
+  PrixInvalide: "Le prix unitaire doit être supérieur à 0 €",
 };
 
 const $ = (id) => document.getElementById(id);
-const corpsLignes = $("lignes");
+const lignes = $("lignes");
 const modeleLigne = $("modele-ligne");
 
 function ajouterLigne() {
   const ligne = modeleLigne.content.firstElementChild.cloneNode(true);
-  ligne.querySelector(".retirer").addEventListener("click", () => ligne.remove());
-  corpsLignes.append(ligne);
-  ligne.querySelector(".produit").focus();
+  ligne.querySelector(".retirer").addEventListener("click", () => {
+    ligne.remove();
+    if (!lignes.children.length) ajouterLigne();
+  });
+  lignes.append(ligne);
+  return ligne;
 }
 
 function lireLignes() {
-  return [...corpsLignes.rows].map((tr) => ({
-    produitId: tr.querySelector(".produit").value.trim(),
-    quantite: Number.parseInt(tr.querySelector(".quantite").value, 10) || 0,
-    prixUnitaire: Number.parseFloat(tr.querySelector(".prix").value) || 0,
+  return [...lignes.children].map((ligne) => ({
+    produitId: ligne.querySelector(".livre").value.trim(),
+    quantite: Number.parseInt(ligne.querySelector(".exemplaires").value, 10) || 0,
+    prixUnitaire: Number.parseFloat(ligne.querySelector(".prix").value) || 0,
   }));
 }
 
-function afficherMessage(element, texte, type) {
+function afficherMessage(element, texte, type = "") {
   element.textContent = texte;
-  element.className = `message ${type ?? ""}`;
+  element.className = `message ${type}`;
 }
 
-function afficherTicket(commande) {
-  $("ticket-statut").textContent = STATUTS[commande.statut] ?? commande.statut;
-  $("ticket-numero").textContent = commande.numero;
-  $("ticket-total").textContent = euros.format(commande.total);
+function afficherEtapes(statut) {
+  const annulee = statut === "Annulee";
+  const rang = ETAPES.indexOf(statut);
 
-  const liste = $("ticket-lignes");
-  liste.replaceChildren(
+  $("bon-etapes").classList.toggle("inactive", annulee);
+  $("bon-annulee").hidden = !annulee;
+
+  for (const etape of $("bon-etapes").children) {
+    const position = ETAPES.indexOf(etape.dataset.statut);
+    etape.classList.toggle("faite", !annulee && position <= rang);
+    etape.classList.toggle("actuelle", !annulee && position === rang);
+  }
+}
+
+let numeroAffiche = "";
+
+function afficherBon(commande) {
+  numeroAffiche = commande.numero;
+  $("bon-numero").textContent = `N° ${commande.numero}`;
+  $("bon-total").textContent = euros.format(commande.total);
+  afficherEtapes(commande.statut);
+
+  $("bon-livres").replaceChildren(
     ...commande.lignes.map((l) => {
       const li = document.createElement("li");
-      const produit = document.createElement("span");
+      const titre = document.createElement("span");
       const detail = document.createElement("span");
-      produit.textContent = l.produitId;
-      detail.className = "mono";
+      titre.className = "titre";
+      titre.textContent = l.produitId;
+      detail.className = "detail chiffres";
       detail.textContent = `${l.quantite} × ${euros.format(l.prixUnitaire)}`;
-      li.append(produit, detail);
+      li.append(titre, detail);
       return li;
     }),
   );
 
-  $("ticket").hidden = false;
+  $("bon").hidden = false;
 }
 
-async function consulter(numero) {
-  const message = $("message-consulter");
+async function suivre(numero) {
+  const message = $("message-suivre");
   try {
     const reponse = await fetch(`/api/commandes/${encodeURIComponent(numero)}`);
-    if (reponse.status === 404) {
-      $("ticket").hidden = true;
-      afficherMessage(message, "Aucune commande avec ce numéro", "erreur");
+    if (!reponse.ok) {
+      $("bon").hidden = true;
+      afficherMessage(message, "Aucune commande ne porte ce numéro", "erreur");
       return;
     }
-    afficherTicket(await reponse.json());
+    afficherBon(await reponse.json());
     afficherMessage(message, "");
+    history.replaceState(null, "", `?commande=${numero}`);
   } catch {
-    afficherMessage(message, "Serveur injoignable", "erreur");
+    afficherMessage(message, "Le service ne répond pas, réessayez dans un instant", "erreur");
   }
 }
 
-$("ajouter").addEventListener("click", ajouterLigne);
+$("ajouter").addEventListener("click", () => ajouterLigne().querySelector(".livre").focus());
 
 $("form-creer").addEventListener("submit", async (evenement) => {
   evenement.preventDefault();
@@ -89,30 +110,36 @@ $("form-creer").addEventListener("submit", async (evenement) => {
     const resultat = await reponse.json();
 
     if (!resultat.acceptee) {
-      afficherMessage(message, MOTIFS[resultat.motif] ?? "Commande refusée", "erreur");
+      afficherMessage(message, MOTIFS[resultat.motif] ?? "La commande a été refusée", "erreur");
       return;
     }
 
-    afficherMessage(message, "Commande créée", "ok");
-    corpsLignes.replaceChildren();
+    afficherMessage(message, "Commande enregistrée", "ok");
+    lignes.replaceChildren();
     ajouterLigne();
     $("numero").value = resultat.numero;
-    await consulter(resultat.numero);
+    await suivre(resultat.numero);
   } catch {
-    afficherMessage(message, "Serveur injoignable", "erreur");
+    afficherMessage(message, "Le service ne répond pas, réessayez dans un instant", "erreur");
   }
 });
 
-$("form-consulter").addEventListener("submit", (evenement) => {
+$("form-suivre").addEventListener("submit", (evenement) => {
   evenement.preventDefault();
   const numero = $("numero").value.trim();
-  if (numero) consulter(numero);
+  if (numero) suivre(numero);
 });
 
 $("copier").addEventListener("click", async () => {
-  await navigator.clipboard.writeText($("ticket-numero").textContent);
+  await navigator.clipboard.writeText(numeroAffiche);
   $("copier").textContent = "Numéro copié";
   setTimeout(() => ($("copier").textContent = "Copier le numéro"), 1500);
 });
 
 ajouterLigne();
+
+const commandeDansLien = new URLSearchParams(location.search).get("commande");
+if (commandeDansLien) {
+  $("numero").value = commandeDansLien;
+  suivre(commandeDansLien);
+}
