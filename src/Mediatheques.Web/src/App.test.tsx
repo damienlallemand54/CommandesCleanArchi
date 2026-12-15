@@ -90,6 +90,12 @@ describe("pied de page", () => {
     expect(pied().getByRole("link", { name: "Mes réservations" })).toHaveAttribute("href", "/mon-espace")
   })
 
+  it("tient sur une seule bande, sans titres de colonnes", async () => {
+    afficher("/")
+
+    expect(pied().queryByRole("heading")).not.toBeInTheDocument()
+  })
+
   it("crédite les couvertures, et rien d'autre", async () => {
     afficher("/")
 
