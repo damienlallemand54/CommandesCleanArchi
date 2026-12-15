@@ -1,30 +1,84 @@
 using System.Text.Json.Serialization;
 using Commandes.Application;
+using Commandes.Application.Reservations;
 using Commandes.Infrastructure;
+using Commandes.Infrastructure.Reservations;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+var connexion = builder.Configuration.GetConnectionString("Commandes")!;
 
-// Racine de composition (slide 28) : on choisit le dépôt ici, et nulle part ailleurs.
-var depot = new DepotCommandesSqlite(builder.Configuration.GetConnectionString("Commandes")!);
-depot.InitialiserSchema();
-var creer = new CreerCommande(depot);
-var consulter = new ConsulterCommande(depot);
+// Racine de composition (slide 28) : on choisit les adaptateurs ici, et nulle part ailleurs.
+
+// Module Commandes
+var depotCommandes = new DepotCommandesSqlite(connexion);
+depotCommandes.InitialiserSchema();
+var creerCommande = new CreerCommande(depotCommandes);
+var consulterCommande = new ConsulterCommande(depotCommandes);
+
+// Module Réservations
+var catalogue = new CatalogueEnMemoire(ReseauDeDemo.Livres, ReseauDeDemo.Mediatheques);
+var annuaire = new AnnuaireUsagersEnMemoire(ReseauDeDemo.Usagers);
+var depotReservations = new DepotReservationsSqlite(connexion);
+depotReservations.InitialiserSchema();
+
+var listerUsagers = new ListerUsagers(annuaire);
+var listerMediatheques = new ListerMediatheques(catalogue);
+var rechercherLivres = new RechercherLivres(catalogue);
+var reserverLivre = new ReserverLivre(catalogue, annuaire, depotReservations);
+var consulterReservations = new ConsulterReservations(catalogue, annuaire, depotReservations);
+var annulerReservation = new AnnulerReservation(depotReservations);
+
+// Situation de départ de la démo (slide 31), posée par les cas d'usage eux-mêmes, donc soumise aux règles.
+if (depotReservations.ListerPourUsager("lea").Count == 0)
+{
+    foreach (var livre in ReseauDeDemo.ReservationsInitialesDeLea)
+    {
+        var resultat = reserverLivre.Executer(new DemandeReservation("lea", livre, "tilleuls"));
+        if (livre == ReseauDeDemo.ReservationAnnuleeDeLea) annulerReservation.Executer(resultat.Numero!.Value);
+    }
+}
 
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 // Une route par cas d'usage, aucune règle ici : le Domain décide.
+
 app.MapPost("/api/commandes", (DemandeCreationCommande demande) =>
 {
-    var resultat = creer.Executer(demande);
+    var resultat = creerCommande.Executer(demande);
     return resultat.Acceptee
         ? Results.Created($"/api/commandes/{resultat.Numero}", resultat)
         : Results.UnprocessableEntity(resultat);
 });
 
 app.MapGet("/api/commandes/{numero:guid}", (Guid numero) =>
-    consulter.Executer(numero) is { } commande ? Results.Ok(commande) : Results.NotFound());
+    consulterCommande.Executer(numero) is { } commande ? Results.Ok(commande) : Results.NotFound());
+
+app.MapGet("/api/usagers", () => listerUsagers.Executer());
+
+app.MapGet("/api/mediatheques", () => listerMediatheques.Executer());
+
+app.MapGet("/api/livres", (string? recherche) => rechercherLivres.Executer(recherche ?? ""));
+
+app.MapGet("/api/usagers/{id}/reservations", (string id) =>
+    consulterReservations.Executer(id) is { } vue ? Results.Ok(vue) : Results.NotFound());
+
+app.MapPost("/api/reservations", (DemandeReservation demande) =>
+{
+    var resultat = reserverLivre.Executer(demande);
+    return resultat.Acceptee
+        ? Results.Created($"/api/reservations/{resultat.Numero}", resultat)
+        : Results.UnprocessableEntity(resultat);
+});
+
+app.MapPost("/api/reservations/{numero:guid}/annulation", (Guid numero) =>
+    annulerReservation.Executer(numero) switch
+    {
+        null => Results.NotFound(),
+        { Acceptee: true } resultat => Results.Ok(resultat),
+        var resultat => Results.UnprocessableEntity(resultat),
+    });
 
 app.Run();
