@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commandes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="entete-gauche">
+      <span class="marque">CMD</span>
+      <h1>Commandes</h1>
+    </div>
+    <p class="meta">Démo locale<span class="sep">/</span>SQLite</p>
+  </header>
+
+  <main class="grille">
+    <section class="bloc" aria-labelledby="titre-creer">
+      <div class="bloc-tete">
+        <span class="num">01</span>
+        <h2 id="titre-creer">Nouvelle commande</h2>
+      </div>
+
+      <form id="form-creer" novalidate>
+        <table class="lignes">
+          <thead>
+            <tr>
+              <th scope="col">Produit</th>
+              <th scope="col" class="n">Qté</th>
+              <th scope="col" class="n">Prix unitaire</th>
+              <th scope="col"><span class="invisible">Retirer</span></th>
+            </tr>
+          </thead>
+          <tbody id="lignes"></tbody>
+        </table>
+
+        <button type="button" id="ajouter" class="ajouter">+ Ajouter une ligne</button>
+
+        <div class="pied-form">
+          <p id="message-creer" class="message" role="status" aria-live="polite"></p>
+          <button type="submit" class="principal">Créer la commande</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="bloc" aria-labelledby="titre-consulter">
+      <div class="bloc-tete">
+        <span class="num">02</span>
+        <h2 id="titre-consulter">Consulter</h2>
+      </div>
+
+      <form id="form-consulter">
+        <label for="numero" class="etiquette">Numéro de commande</label>
+        <div class="champ-groupe">
+          <input id="numero" name="numero" autocomplete="off" spellcheck="false"
+                 placeholder="Collez un numéro">
+          <button type="submit" class="secondaire">Chercher</button>
+        </div>
+        <p id="message-consulter" class="message" role="status" aria-live="polite"></p>
+      </form>
+
+      <article id="ticket" class="ticket" hidden>
+        <div class="ticket-tete">
+          <span class="etiquette">Commande</span>
+          <span id="ticket-statut" class="statut"></span>
+        </div>
+        <p id="ticket-numero" class="ticket-numero mono"></p>
+        <ul id="ticket-lignes" class="ticket-lignes"></ul>
+        <div class="ticket-total">
+          <span>Total</span>
+          <span id="ticket-total" class="mono"></span>
+        </div>
+        <button type="button" id="copier" class="ajouter">Copier le numéro</button>
+      </article>
+    </section>
+  </main>
+
+  <footer class="pied">
+    Les règles vivent dans le Domain, cette page ne calcule rien
+  </footer>
+
+  <template id="modele-ligne">
+    <tr>
+      <td><input class="produit" placeholder="Réf. produit" aria-label="Produit"></td>
+      <td class="n"><input class="quantite mono" type="number" min="1" step="1" value="1" aria-label="Quantité"></td>
+      <td class="n"><input class="prix mono" type="number" min="0" step="0.01" placeholder="0,00" aria-label="Prix unitaire en euros"></td>
+      <td class="n"><button type="button" class="retirer" aria-label="Retirer la ligne">×</button></td>
+    </tr>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>

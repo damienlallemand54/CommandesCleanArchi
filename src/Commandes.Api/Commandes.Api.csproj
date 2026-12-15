@@ -1,13 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\Commandes.Domain\Commandes.Domain.csproj" />
     <ProjectReference Include="..\Commandes.Application\Commandes.Application.csproj" />
     <ProjectReference Include="..\Commandes.Infrastructure\Commandes.Infrastructure.csproj" />
   </ItemGroup>
-
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-  </PropertyGroup>
 
 </Project>
