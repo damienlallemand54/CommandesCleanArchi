@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -76,6 +76,37 @@ describe("en-tête", () => {
     afficher("/", { preparer: (serveur) => serveur.usagers.mockRejectedValue(new Error("panne")) })
 
     expect(await screen.findByText("Le service ne répond pas, réessayez dans un instant")).toBeInTheDocument()
+  })
+})
+
+describe("finitions", () => {
+  it("une adresse inconnue mène à une page introuvable, avec le cadre du portail", async () => {
+    afficher("/livres-introuvables")
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Cette page n'existe pas" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Parcourir le catalogue" })).toHaveAttribute("href", "/catalogue")
+    expect(screen.getByRole("banner")).toBeInTheDocument()
+  })
+
+  it.each([
+    ["/", "Réseau des médiathèques"],
+    ["/catalogue", "Catalogue"],
+    ["/mon-espace", "Mon espace"],
+    ["/livres-introuvables", "Page introuvable"],
+  ])("l'onglet de %s porte le nom de la page", async (chemin, titre) => {
+    afficher(chemin)
+
+    await waitFor(() => expect(document.title).toBe(titre))
+  })
+
+  it("propose de réessayer quand le service ne répond pas", async () => {
+    const { utilisateur } = afficher("/", {
+      preparer: (serveur) => serveur.usagers.mockRejectedValueOnce(new Error("panne")),
+    })
+
+    await utilisateur.click(await screen.findByRole("button", { name: "Réessayer" }))
+
+    expect(await screen.findByRole("searchbox", { name: "Titre ou auteur" })).toBeInTheDocument()
   })
 })
 
@@ -292,12 +323,24 @@ describe("mon espace", () => {
     expect(historique.getByText("Les Misérables")).toBeInTheDocument()
   })
 
-  it("annule une réservation active", async () => {
+  it("annule une réservation après confirmation", async () => {
     const { serveur, utilisateur } = afficher("/mon-espace")
 
     await utilisateur.click(await screen.findByRole("button", { name: "Annuler Germinal" }))
+    const fenetre = within(await screen.findByRole("alertdialog", { name: "Annuler la réservation de « Germinal » ?" }))
+    await utilisateur.click(fenetre.getByRole("button", { name: "Annuler la réservation" }))
 
     expect(serveur.annuler).toHaveBeenCalledWith("r1")
+  })
+
+  it("garde la réservation si l'on se ravise", async () => {
+    const { serveur, utilisateur } = afficher("/mon-espace")
+
+    await utilisateur.click(await screen.findByRole("button", { name: "Annuler Germinal" }))
+    await utilisateur.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Garder ma réservation" }))
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    expect(serveur.annuler).not.toHaveBeenCalled()
   })
 
   it("rappelle où les livres attendent l'usager", async () => {

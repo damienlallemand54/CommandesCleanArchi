@@ -14,6 +14,7 @@ export function MonEspace() {
   if (!usager) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <title>Mon espace</title>
         <h1 className="text-4xl font-medium tracking-[-0.02em] sm:text-5xl">Mon espace</h1>
         {usagers && (
           <div className="mt-10 max-w-xl border-t pt-8">
@@ -36,6 +37,7 @@ export function MonEspace() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+      <title>Mon espace</title>
       <h1 className="text-4xl font-medium tracking-[-0.02em] sm:text-5xl">Mon espace</h1>
       <p className="mt-3 text-muted-foreground">
         {usager.nom}, {PROFILS[usager.profil]}

@@ -62,6 +62,7 @@ export function Accueil() {
 
   return (
     <>
+      <title>Réseau des médiathèques</title>
       <section className="border-b">
         <div className="mx-auto grid max-w-6xl items-end gap-12 px-5 pt-14 pb-0 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
           <div className="pb-14 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-700 lg:pb-20">

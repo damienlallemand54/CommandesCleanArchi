@@ -10,6 +10,8 @@ export interface Portail {
   reservations: ReservationsUsager | undefined
   /** Le service ne répond pas : rien ne peut s'afficher. */
   indisponible: boolean
+  /** Relance le chargement de ce qui a échoué. */
+  reessayer: () => void
 
   /** En attendant l'authentification (séance du 18/01) : on choisit un compte de démonstration. */
   seConnecter: (usagerId: string) => void
