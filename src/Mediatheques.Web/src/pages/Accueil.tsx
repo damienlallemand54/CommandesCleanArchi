@@ -7,6 +7,7 @@ import { CarteLivre } from "@/components/CarteLivre"
 import { ChampRecherche } from "@/components/ChampRecherche"
 import { DosDeLivre } from "@/components/Couverture"
 import { JaugeQuota } from "@/components/JaugeQuota"
+import { Button } from "@/components/ui/button"
 import { useChargement } from "@/hooks/useChargement"
 import { compter } from "@/lib/libelles"
 import { cn } from "@/lib/utils"
@@ -35,14 +36,27 @@ function auteursFrequents(livres: Livre[], combien: number): string[] {
     .map(([auteur]) => auteur)
 }
 
+/** Ce que l'accueil met en avant : une rangée de livres. */
+const TAILLE_SELECTION = 6
+
+/** Sans médiathèque à privilégier : un livre de chaque médiathèque, pour montrer tout le réseau. */
+function unParMediatheque(livres: Livre[]): Livre[] {
+  const vues = new Set<string>()
+  return livres.filter((l) => !vues.has(l.mediatheque.id) && vues.add(l.mediatheque.id))
+}
+
 const versCatalogue = (recherche: string) =>
   recherche ? `/catalogue?q=${encodeURIComponent(recherche)}` : "/catalogue"
 
 /** L'accueil du portail de Léa (slide 3) : chercher d'abord, le reste ensuite. */
 export function Accueil() {
-  const { usager, mediatheques, reservations, reserver } = usePortail()
+  const { usager, mediatheques, reservations, ouvrirReservation, exigerConnexion } = usePortail()
   const catalogue = useChargement(() => api.livres(""), "livres:")
   const livres = catalogue.donnees ?? []
+  const maMediatheque = mediatheques.find((m) => m.id === usager?.mediathequePrefereeId)
+  const selection = maMediatheque
+    ? livres.filter((l) => l.mediatheque.id === maMediatheque.id).slice(0, TAILLE_SELECTION)
+    : unParMediatheque(livres).slice(0, TAILLE_SELECTION)
   const [recherche, setRecherche] = useState("")
   const naviguer = useNavigate()
 
@@ -89,7 +103,7 @@ export function Accueil() {
         </div>
       </section>
 
-      {usager && reservations && (
+      {usager && reservations ? (
         <section aria-label="Où vous en êtes" className="bg-papier-fonce">
           <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-7 sm:px-8 md:flex-row md:items-center md:gap-10">
             <p className="font-heading text-xl leading-snug md:flex-1">
@@ -98,39 +112,52 @@ export function Accueil() {
                 : `${usager.nom}, vous avez ${compter(reservations.actives, "réservation active", "réservations actives")} sur ${reservations.plafond}`}
             </p>
             <JaugeQuota actives={reservations.actives} plafond={reservations.plafond} legende={false} className="md:w-64" />
-            <Link
-              to="/mon-espace"
-              className="group inline-flex items-center gap-2 font-semibold text-primary"
-            >
+            <Link to="/mon-espace" className="group inline-flex items-center gap-2 font-semibold text-primary">
               Voir mes réservations
               <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
         </section>
+      ) : (
+        !usager && (
+          <section aria-label="Votre compte" className="bg-papier-fonce">
+            <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-7 sm:px-8 md:flex-row md:items-center md:justify-between">
+              <p className="font-heading text-xl leading-snug">
+                Connectez-vous pour réserver, et retrouver vos livres dans la médiathèque de votre choix
+              </p>
+              <Button onClick={() => exigerConnexion()} className="h-10 shrink-0 self-start rounded-full px-5 md:self-auto">
+                Se connecter
+              </Button>
+            </div>
+          </section>
+        )
       )}
 
       <section aria-labelledby="titre-rayons" className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="titre-rayons" className="text-3xl font-medium tracking-[-0.015em]">
-            Sur les rayons
+            {maMediatheque ? `En rayon à la ${maMediatheque.nom}` : "À découvrir dans le réseau"}
           </h2>
-          <Link to="/catalogue" className="group inline-flex items-center gap-2 text-sm font-semibold text-primary">
+          <Link to="/catalogue" className="group hidden shrink-0 items-center gap-2 text-sm font-semibold text-primary sm:inline-flex">
             Tout le catalogue
             <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>
-        <div className="-mx-5 mt-8 flex snap-x snap-mandatory scroll-px-5 gap-6 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:scroll-px-8 sm:px-8 [scrollbar-width:thin]">
-          {livres.map((livre) => (
+        <div className="mt-8 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
+          {selection.map((livre, i) => (
             <CarteLivre
               key={livre.id}
               livre={livre}
-              mediatheques={mediatheques}
-              mediathequePrefereeId={usager?.mediathequePrefereeId}
-              onReserver={reserver}
-              className="w-40 shrink-0 snap-start sm:w-44"
+              onReserver={ouvrirReservation}
+              className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both"
+              style={{ animationDelay: `${i * 50}ms` }}
             />
           ))}
         </div>
+        <Link to="/catalogue" className="group mt-10 inline-flex items-center gap-2 text-sm font-semibold text-primary sm:hidden">
+          Tout le catalogue
+          <ArrowRightIcon className="size-4 transition-transform group-hover:translate-x-0.5" />
+        </Link>
       </section>
 
       <section aria-labelledby="titre-reseau" className="border-t">

@@ -7,8 +7,15 @@ import { simulerApi } from "@/test/api"
 
 type Serveur = ReturnType<typeof simulerApi>
 
-/** Affiche le portail à l'adresse donnée ; `preparer` ajuste les réponses du serveur avant le premier appel. */
-function afficher(chemin: string, preparer?: (serveur: Serveur) => void) {
+interface Options {
+  /** L'usager connecté au départ ; null : personne. Léa par défaut. */
+  connecte?: string | null
+  /** Ajuste les réponses du serveur avant le premier appel. */
+  preparer?: (serveur: Serveur) => void
+}
+
+function afficher(chemin: string, { connecte = "lea", preparer }: Options = {}) {
+  if (connecte) localStorage.setItem("usager", connecte)
   const serveur = simulerApi()
   preparer?.(serveur)
   render(
@@ -43,20 +50,97 @@ describe("en-tête", () => {
     expect(await enTete().findByRole("link", { name: "Mes réservations, 2 actives" })).toBeInTheDocument()
   })
 
-  it("change d'usager et s'en souvient", async () => {
+  it("montre la médiathèque de l'usager et permet d'en changer", async () => {
     const { serveur, utilisateur } = afficher("/")
 
-    await utilisateur.click(await enTete().findByRole("combobox", { name: "Choisir l'usager" }))
-    await utilisateur.click(await screen.findByRole("option", { name: /Sam/ }))
+    const choix = await enTete().findByRole("combobox", { name: "Ma médiathèque" })
+    expect(choix).toHaveTextContent("Médiathèque des Tilleuls")
+    await utilisateur.click(choix)
+    await utilisateur.click(await screen.findByRole("option", { name: "Médiathèque de la Gare" }))
 
-    expect(serveur.reservations).toHaveBeenLastCalledWith("sam")
-    expect(localStorage.getItem("usager")).toBe("sam")
+    expect(serveur.choisirMediatheque).toHaveBeenCalledWith("lea", "gare")
+  })
+
+  it("se déconnecte depuis le menu de l'usager", async () => {
+    const { utilisateur } = afficher("/")
+
+    await utilisateur.click(await enTete().findByRole("button", { name: "Léa, profil étudiant" }))
+    await utilisateur.click(await screen.findByRole("menuitem", { name: "Se déconnecter" }))
+
+    expect(enTete().getByRole("button", { name: "Se connecter" })).toBeInTheDocument()
+    expect(enTete().queryByRole("combobox", { name: "Ma médiathèque" })).not.toBeInTheDocument()
+    expect(localStorage.getItem("usager")).toBeNull()
   })
 
   it("prévient quand le service ne répond pas", async () => {
-    afficher("/", (serveur) => serveur.usagers.mockRejectedValue(new Error("panne")))
+    afficher("/", { preparer: (serveur) => serveur.usagers.mockRejectedValue(new Error("panne")) })
 
     expect(await screen.findByText("Le service ne répond pas, réessayez dans un instant")).toBeInTheDocument()
+  })
+})
+
+describe("sans être connecté", () => {
+  it("propose de se connecter, sans compteur ni médiathèque", async () => {
+    const { serveur } = afficher("/", { connecte: null })
+
+    expect(await enTete().findByRole("button", { name: "Se connecter" })).toBeInTheDocument()
+    expect(enTete().getByRole("link", { name: "Mes réservations" })).toBeInTheDocument()
+    expect(serveur.reservations).not.toHaveBeenCalled()
+  })
+
+  it("se connecte avec un compte de démonstration", async () => {
+    const { serveur, utilisateur } = afficher("/", { connecte: null })
+
+    await utilisateur.click(await enTete().findByRole("button", { name: "Se connecter" }))
+    await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Sam/ }))
+
+    expect(serveur.reservations).toHaveBeenCalledWith("sam")
+    expect(localStorage.getItem("usager")).toBe("sam")
+    expect(await enTete().findByRole("button", { name: "Sam, profil enseignant" })).toBeInTheDocument()
+  })
+
+  it("invite à se connecter pour réserver, puis reprend la réservation", async () => {
+    const { serveur, utilisateur } = afficher("/catalogue?q=etranger", { connecte: null })
+
+    await utilisateur.click(await screen.findByRole("button", { name: "Réserver L'Étranger" }))
+    const connexion = within(await screen.findByRole("dialog", { name: "Connectez-vous pour réserver" }))
+    await utilisateur.click(connexion.getByRole("button", { name: /Léa/ }))
+
+    const reservation = within(await screen.findByRole("dialog", { name: "Réserver « L'Étranger »" }))
+    expect(reservation.getByText("Médiathèque des Tilleuls")).toBeInTheDocument()
+    await utilisateur.click(reservation.getByRole("button", { name: "Confirmer la réservation" }))
+
+    expect(serveur.reserver).toHaveBeenCalledWith({ usagerId: "lea", livreId: "etranger", mediathequeRetraitId: undefined })
+  })
+
+  it("reprend la réservation même si le livre quitte la page à la connexion", async () => {
+    // Sur l'accueil, la sélection « À découvrir » devient celle de la médiathèque de l'usager une fois connecté.
+    const { utilisateur } = afficher("/", { connecte: null })
+
+    await utilisateur.click(await screen.findByRole("button", { name: "Réserver L'Étranger" }))
+    await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Léa/ }))
+
+    expect(await screen.findByRole("dialog", { name: "Réserver « L'Étranger »" })).toBeInTheDocument()
+  })
+
+  it("ne réserve rien si l'on renonce à se connecter", async () => {
+    const { serveur, utilisateur } = afficher("/catalogue?q=etranger", { connecte: null })
+
+    await utilisateur.click(await screen.findByRole("button", { name: "Réserver L'Étranger" }))
+    await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Fermer" }))
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    expect(serveur.reserver).not.toHaveBeenCalled()
+  })
+
+  it("invite à se connecter pour voir ses réservations", async () => {
+    const { utilisateur } = afficher("/mon-espace", { connecte: null })
+
+    expect(await screen.findByText("Connectez-vous pour voir vos réservations")).toBeInTheDocument()
+    await utilisateur.click(screen.getByRole("button", { name: "Choisir un compte" }))
+    await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Léa/ }))
+
+    expect(await screen.findByRole("region", { name: "En cours" })).toBeInTheDocument()
   })
 })
 
@@ -73,6 +157,22 @@ describe("accueil", () => {
     afficher("/")
 
     expect(await screen.findByText(/Léa, vous avez 2 réservations actives sur 5/)).toBeInTheDocument()
+  })
+
+  it("montre ce qui est en rayon à la médiathèque de l'usager", async () => {
+    afficher("/")
+
+    const rayon = within(await screen.findByRole("region", { name: "En rayon à la Médiathèque des Tilleuls" }))
+    expect(await rayon.findByRole("heading", { name: "Germinal" })).toBeInTheDocument()
+    expect(rayon.getByRole("heading", { name: "Les Misérables" })).toBeInTheDocument()
+    expect(rayon.queryByRole("heading", { name: "La Peste" })).not.toBeInTheDocument()
+  })
+
+  it("sans connexion, fait découvrir le réseau", async () => {
+    afficher("/", { connecte: null })
+
+    const rayon = within(await screen.findByRole("region", { name: "À découvrir dans le réseau" }))
+    expect(await rayon.findByRole("heading", { name: "La Peste" })).toBeInTheDocument()
   })
 
   it("lance une recherche dans le catalogue", async () => {
@@ -142,9 +242,9 @@ describe("catalogue", () => {
   })
 
   it("garde la fenêtre ouverte et explique un refus", async () => {
-    const { utilisateur } = afficher("/catalogue?q=etranger", (serveur) =>
-      serveur.reserver.mockResolvedValue({ acceptee: false, motif: "PlafondAtteint" }),
-    )
+    const { utilisateur } = afficher("/catalogue?q=etranger", {
+      preparer: (serveur) => serveur.reserver.mockResolvedValue({ acceptee: false, motif: "PlafondAtteint" }),
+    })
 
     await utilisateur.click(await screen.findByRole("button", { name: "Réserver L'Étranger" }))
     await utilisateur.click(await screen.findByRole("button", { name: "Confirmer la réservation" }))
@@ -174,12 +274,9 @@ describe("mon espace", () => {
     expect(serveur.annuler).toHaveBeenCalledWith("r1")
   })
 
-  it("change la médiathèque préférée", async () => {
-    const { serveur, utilisateur } = afficher("/mon-espace")
+  it("rappelle où les livres attendent l'usager", async () => {
+    afficher("/mon-espace")
 
-    await utilisateur.click(await screen.findByRole("combobox", { name: "Ma médiathèque" }))
-    await utilisateur.click(await screen.findByRole("option", { name: "Médiathèque de la Gare" }))
-
-    expect(serveur.choisirMediatheque).toHaveBeenCalledWith("lea", "gare")
+    expect(await screen.findByText(/vos livres vous attendent à la Médiathèque des Tilleuls/)).toBeInTheDocument()
   })
 })

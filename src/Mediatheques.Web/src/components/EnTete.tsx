@@ -1,5 +1,7 @@
 import { Link, NavLink } from "react-router"
-import { SelecteurUsager } from "@/components/SelecteurUsager"
+import { MenuUsager } from "@/components/MenuUsager"
+import { PastilleMediatheque } from "@/components/PastilleMediatheque"
+import { Button } from "@/components/ui/button"
 import { compter } from "@/lib/libelles"
 import { cn } from "@/lib/utils"
 import { usePortail } from "@/portail/contexte"
@@ -11,22 +13,21 @@ const lien = ({ isActive }: { isActive: boolean }) =>
     isActive && "text-foreground after:scale-x-100",
   )
 
-/** L'en-tête commune du portail : le réseau, la navigation, l'usager. */
+/** L'en-tête commune du portail : le réseau, la navigation, et l'usager s'il est connecté. */
 export function EnTete() {
-  const { usagers, usager, changerUsager, reservations } = usePortail()
+  const { usagers, usager, mediatheques, reservations, seDeconnecter, exigerConnexion, choisirMediatheque } =
+    usePortail()
   const actives = reservations?.actives
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 sm:gap-8 sm:px-8">
-        <Link to="/" aria-label="Réseau des médiathèques, accueil" className="flex items-center gap-2.5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4 sm:gap-8 sm:px-8">
+        <Link to="/" aria-label="Réseau des médiathèques, accueil" className="flex shrink-0 items-center gap-2.5">
           <Logo />
-          <span className="hidden font-heading text-lg leading-none font-semibold sm:block">
-            Réseau des médiathèques
-          </span>
+          <span className="hidden font-heading text-lg leading-none font-semibold lg:block">Réseau des médiathèques</span>
         </Link>
 
-        <nav aria-label="Navigation principale" className="flex gap-4 whitespace-nowrap sm:gap-6">
+        <nav aria-label="Navigation principale" className="flex gap-3 whitespace-nowrap sm:gap-6">
           <NavLink to="/catalogue" className={lien}>
             Catalogue
           </NavLink>
@@ -48,8 +49,23 @@ export function EnTete() {
           </NavLink>
         </nav>
 
-        <div className="ml-auto">
-          {usagers && <SelecteurUsager usagers={usagers} usagerId={usager?.id} onChange={changerUsager} />}
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          {usager ? (
+            <>
+              <PastilleMediatheque
+                mediatheques={mediatheques}
+                valeur={usager.mediathequePrefereeId}
+                onChange={choisirMediatheque}
+              />
+              <MenuUsager usager={usager} onSeDeconnecter={seDeconnecter} />
+            </>
+          ) : (
+            usagers && (
+              <Button onClick={() => exigerConnexion()} className="h-9 rounded-full px-4">
+                Se connecter
+              </Button>
+            )
+          )}
         </div>
       </div>
     </header>

@@ -53,11 +53,15 @@ cd ../..
 dotnet run --project src/Mediatheques.Api
 ```
 
-Le portail a trois pages. L'usager se choisit en haut à droite : Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10.
+Le portail a trois pages, ouvertes à tous. Réserver demande d'être connecté : en attendant l'authentification (séance du 18/01), on choisit un compte de démonstration, sans mot de passe. Léa a le profil étudiant (plafond de 5), Sam le profil enseignant (plafond de 10).
 
-- **Accueil** (`/`) : recherche, idées d'auteurs, où en est l'usager, livres en rayon et médiathèques du réseau.
-- **Catalogue** (`/catalogue?q=…`) : recherche pendant la saisie (la touche `/` amène dans le champ), réservation dans une fenêtre, retrait dans la médiathèque préférée ou ailleurs.
-- **Mon espace** (`/mon-espace`) : réservations en cours et historique, annulation, choix de la médiathèque préférée.
+- **Accueil** (`/`) : recherche, idées d'auteurs, où en est l'usager, livres en rayon à sa médiathèque et médiathèques du réseau.
+- **Catalogue** (`/catalogue?q=…`) : 52 livres réels, recherche pendant la saisie (la touche `/` amène dans le champ), réservation dans une fenêtre, retrait dans la médiathèque de l'usager ou ailleurs. Sans connexion, « Réserver » invite à se connecter puis reprend la réservation.
+- **Mon espace** (`/mon-espace`) : réservations en cours et historique, annulation.
+
+Une fois connecté, l'en-tête montre la médiathèque de l'usager (on en change d'un clic) et un menu pour se déconnecter.
+
+Les couvertures viennent d'Open Library (Internet Archive), chargées par le navigateur : le dépôt ne contient aucune image. Sans réseau, chaque livre garde une couverture imprimée à son titre.
 
 Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
 

@@ -15,7 +15,7 @@ const DELAI_SAISIE = 250
 
 /** Le catalogue du réseau. La recherche vit dans l'adresse (?q=) : on peut la partager, et le retour arrière la retrouve. */
 export function Catalogue() {
-  const { usager, mediatheques, reserver } = usePortail()
+  const { ouvrirReservation } = usePortail()
   const [parametres, setParametres] = useSearchParams()
   const q = parametres.get("q") ?? ""
 
@@ -87,9 +87,7 @@ export function Catalogue() {
                 <CarteLivre
                   key={livre.id}
                   livre={livre}
-                  mediatheques={mediatheques}
-                  mediathequePrefereeId={usager?.mediathequePrefereeId}
-                  onReserver={reserver}
+                  onReserver={ouvrirReservation}
                   className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-both"
                   style={{ animationDelay: `${Math.min(i, 10) * 35}ms` }}
                 />
