@@ -32,7 +32,11 @@ Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 dotnet run --project src/Commandes.Api
 ```
 
-Puis ouvrir http://localhost:5080 : créer une commande, puis la consulter par son numéro. Les commandes sont stockées dans `src/Commandes.Api/commandes.db` (fichier SQLite local, ignoré par Git).
+Puis ouvrir http://localhost:5080 : créer une commande, puis la consulter par son numéro.
+
+Ou dans VS Code (extension C#) : onglet Run & Debug, configuration **Démo Commandes**, puis `F5`. Le navigateur s'ouvre tout seul.
+
+Les commandes sont stockées dans `src/Commandes.Api/commandes.db` (fichier SQLite local, ignoré par Git).
 
 ## Organisation
 
