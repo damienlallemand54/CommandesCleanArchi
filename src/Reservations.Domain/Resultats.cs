@@ -1,4 +1,4 @@
-namespace Commandes.Domain.Reservations;
+namespace Reservations.Domain;
 
 public sealed record ResultatDemande(Reservation? Reservation, MotifRefusReservation? Motif)
 {

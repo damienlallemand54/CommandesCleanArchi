@@ -1,7 +1,7 @@
 using System.Linq;
-using Commandes.Domain.Reservations;
+using Reservations.Domain;
 
-namespace Commandes.Application.Reservations;
+namespace Reservations.Application;
 
 public sealed class ConsulterReservations(ICatalogue catalogue, IAnnuaireUsagers usagers, IDepotReservations depot)
 {

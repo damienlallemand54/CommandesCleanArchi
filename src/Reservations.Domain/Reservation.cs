@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Commandes.Domain.Reservations;
+namespace Reservations.Domain;
 
 /// <summary>Entité (slide 15) : chaque réservation a son propre numéro, même pour le même livre.</summary>
 public sealed class Reservation

@@ -1,8 +1,8 @@
-using Commandes.Application.Reservations;
-using Commandes.Domain.Reservations;
-using Commandes.Infrastructure.Reservations;
+using Reservations.Application;
+using Reservations.Domain;
+using Reservations.Infrastructure;
 
-namespace Commandes.Tests.Reservations;
+namespace Reservations.Tests;
 
 public class CasUsageReservationsTests
 {

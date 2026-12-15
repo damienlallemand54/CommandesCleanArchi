@@ -1,4 +1,4 @@
-namespace Commandes.Domain.Reservations;
+namespace Reservations.Domain;
 
 /// <summary>Règle de quota (slides 11 à 14) : fonction pure, testable sans base ni serveur.</summary>
 public static class LimiteReservations

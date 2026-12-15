@@ -1,12 +1,12 @@
 using System.Text.Json.Serialization;
 using Commandes.Application;
-using Commandes.Application.Reservations;
+using Reservations.Application;
 using Commandes.Infrastructure;
-using Commandes.Infrastructure.Reservations;
+using Reservations.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
-var connexion = builder.Configuration.GetConnectionString("Commandes")!;
+var connexion = builder.Configuration.GetConnectionString("Mediatheques")!;
 
 // Racine de composition (slide 28) : on choisit les adaptateurs ici, et nulle part ailleurs.
 

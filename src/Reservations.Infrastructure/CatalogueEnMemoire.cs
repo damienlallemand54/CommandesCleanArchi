@@ -1,8 +1,8 @@
 using System.Globalization;
-using Commandes.Application.Reservations;
-using Commandes.Domain.Reservations;
+using Reservations.Application;
+using Reservations.Domain;
 
-namespace Commandes.Infrastructure.Reservations;
+namespace Reservations.Infrastructure;
 
 /// <summary>Adaptateur du catalogue : liste fixe, recherche insensible à la casse et aux accents.</summary>
 public sealed class CatalogueEnMemoire(IEnumerable<Livre> livres, IEnumerable<Mediatheque> mediatheques) : ICatalogue

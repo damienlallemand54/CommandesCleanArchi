@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Reservations.Application\Reservations.Application.csproj" />
+    <ProjectReference Include="..\Reservations.Domain\Reservations.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

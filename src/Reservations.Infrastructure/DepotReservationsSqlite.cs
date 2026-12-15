@@ -1,9 +1,9 @@
-using Commandes.Application.Reservations;
-using Commandes.Domain.Reservations;
+using Reservations.Application;
+using Reservations.Domain;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
-namespace Commandes.Infrastructure.Reservations;
+namespace Reservations.Infrastructure;
 
 /// <summary>Adaptateur SQLite du port IDepotReservations. Le SQL n'existe qu'ici.</summary>
 public sealed class DepotReservationsSqlite(string chaineConnexion) : IDepotReservations

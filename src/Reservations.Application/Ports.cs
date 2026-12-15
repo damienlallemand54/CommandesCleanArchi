@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Commandes.Domain.Reservations;
+using Reservations.Domain;
 
-namespace Commandes.Application.Reservations;
+namespace Reservations.Application;
 
 /// <summary>Port sortant : livres et médiathèques du réseau.</summary>
 public interface ICatalogue

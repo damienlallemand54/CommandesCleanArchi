@@ -1,6 +1,6 @@
-using Commandes.Domain.Reservations;
+using Reservations.Domain;
 
-namespace Commandes.Tests.Reservations;
+namespace Reservations.Tests;
 
 public class LimiteReservationsTests
 {

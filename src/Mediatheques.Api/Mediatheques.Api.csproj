@@ -4,6 +4,9 @@
     <ProjectReference Include="..\Commandes.Domain\Commandes.Domain.csproj" />
     <ProjectReference Include="..\Commandes.Application\Commandes.Application.csproj" />
     <ProjectReference Include="..\Commandes.Infrastructure\Commandes.Infrastructure.csproj" />
+    <ProjectReference Include="..\Reservations.Domain\Reservations.Domain.csproj" />
+    <ProjectReference Include="..\Reservations.Application\Reservations.Application.csproj" />
+    <ProjectReference Include="..\Reservations.Infrastructure\Reservations.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Commandes.Application.Reservations;
+namespace Reservations.Application;
 
 public sealed class ListerUsagers(IAnnuaireUsagers usagers)
 {

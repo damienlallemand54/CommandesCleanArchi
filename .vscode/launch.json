@@ -2,12 +2,12 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Démo Commandes",
+      "name": "Démo Médiathèques",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-api",
-      "program": "${workspaceFolder}/src/Commandes.Api/bin/Debug/net11.0/Commandes.Api.dll",
-      "cwd": "${workspaceFolder}/src/Commandes.Api",
+      "program": "${workspaceFolder}/src/Mediatheques.Api/bin/Debug/net11.0/Mediatheques.Api.dll",
+      "cwd": "${workspaceFolder}/src/Mediatheques.Api",
       "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
       "console": "internalConsole",
       "stopAtEntry": false,

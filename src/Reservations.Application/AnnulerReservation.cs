@@ -1,6 +1,6 @@
 using System;
 
-namespace Commandes.Application.Reservations;
+namespace Reservations.Application;
 
 public sealed class AnnulerReservation(IDepotReservations depot)
 {

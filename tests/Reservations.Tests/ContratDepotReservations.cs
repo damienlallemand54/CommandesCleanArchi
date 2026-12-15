@@ -1,9 +1,9 @@
-using Commandes.Application.Reservations;
-using Commandes.Domain.Reservations;
-using Commandes.Infrastructure.Reservations;
+using Reservations.Application;
+using Reservations.Domain;
+using Reservations.Infrastructure;
 using Microsoft.Data.Sqlite;
 
-namespace Commandes.Tests.Reservations;
+namespace Reservations.Tests;
 
 /// <summary>Test de contrat : les mêmes tests sur chaque implémentation de IDepotReservations.</summary>
 public abstract class ContratDepotReservations

@@ -1,6 +1,6 @@
-using Commandes.Domain.Reservations;
+using Reservations.Domain;
 
-namespace Commandes.Infrastructure.Reservations;
+namespace Reservations.Infrastructure;
 
 /// <summary>
 /// Jeu de données de démonstration : les neuf médiathèques du réseau (slide 3), un petit catalogue,

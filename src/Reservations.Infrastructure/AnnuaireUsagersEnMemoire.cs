@@ -1,7 +1,7 @@
-using Commandes.Application.Reservations;
-using Commandes.Domain.Reservations;
+using Reservations.Application;
+using Reservations.Domain;
 
-namespace Commandes.Infrastructure.Reservations;
+namespace Reservations.Infrastructure;
 
 public sealed class AnnuaireUsagersEnMemoire(IEnumerable<Usager> usagers) : IAnnuaireUsagers
 {

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using Commandes.Domain.Reservations;
+using Reservations.Domain;
 
-namespace Commandes.Application.Reservations;
+namespace Reservations.Application;
 
 public sealed record UsagerDto(string Id, string Nom, Profil Profil, string MediathequeId);
 

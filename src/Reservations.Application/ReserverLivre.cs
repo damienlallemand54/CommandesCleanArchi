@@ -1,6 +1,6 @@
-using Commandes.Domain.Reservations;
+using Reservations.Domain;
 
-namespace Commandes.Application.Reservations;
+namespace Reservations.Application;
 
 /// <summary>
 /// Cas d'usage commun à tous les points d'entrée (slides 19 et 20) :

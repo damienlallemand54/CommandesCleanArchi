@@ -1,7 +1,7 @@
-using Commandes.Application.Reservations;
-using Commandes.Domain.Reservations;
+using Reservations.Application;
+using Reservations.Domain;
 
-namespace Commandes.Infrastructure.Reservations;
+namespace Reservations.Infrastructure;
 
 /// <summary>Adaptateur en mémoire du port IDepotReservations (slide 25).</summary>
 public sealed class DepotReservationsEnMemoire : IDepotReservations
