@@ -10,7 +10,13 @@
       "cwd": "${workspaceFolder}/src/Mediatheques.Api",
       "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
       "console": "internalConsole",
-      "stopAtEntry": false
+      "stopAtEntry": false,
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+https?://\\S+",
+        "uriFormat": "http://localhost:5173"
+      },
+      "presentation": { "hidden": true }
     },
     {
       "name": "Portail (Vite)",
@@ -18,11 +24,7 @@
       "request": "launch",
       "command": "npm run dev",
       "cwd": "${workspaceFolder}/src/Mediatheques.Web",
-      "serverReadyAction": {
-        "action": "openExternally",
-        "pattern": "ready in",
-        "uriFormat": "http://localhost:5173"
-      }
+      "presentation": { "hidden": true }
     }
   ],
   "compounds": [
