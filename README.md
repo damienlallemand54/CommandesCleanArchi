@@ -1,0 +1,43 @@
+# Service Commandes
+
+Cœur d'un service de commandes en Clean Architecture (Domain, Application, Infrastructure), testable sans serveur ni base.
+
+## Prérequis
+
+- [SDK .NET 11](https://dotnet.microsoft.com/download/dotnet/11.0) (version 11.0.101 ou plus récente). Vérifier avec :
+
+  ```
+  dotnet --list-sdks
+  ```
+
+  Une ligne commençant par `11.0.` doit apparaître.
+- Git.
+- Accès à internet au premier lancement (téléchargement des paquets NuGet).
+
+Aucun Docker, aucune base de données, aucun serveur à installer.
+
+## Lancer les tests
+
+Depuis la racine du dépôt :
+
+```
+dotnet test
+```
+
+Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
+
+## Organisation
+
+| Projet | Rôle | Dépend de |
+|---|---|---|
+| `src/Commandes.Domain` | Règles métier | rien |
+| `src/Commandes.Application` | Cas d'usage, ports (interfaces de dépôt), DTO | Domain |
+| `src/Commandes.Infrastructure` | Adaptateurs (implémentations des dépôts) | Application, Domain |
+| `src/Commandes.Api` | Racine de composition (`Program.cs`) | tous |
+| `tests/Commandes.Tests` | Tests xUnit v3 | Domain, Application, Infrastructure |
+
+Les dépendances pointent toujours vers le centre (Domain).
+
+## Stack technique
+
+.NET 11, C#, xUnit v3 (Microsoft.Testing.Platform). Version du SDK fixée par `global.json`.

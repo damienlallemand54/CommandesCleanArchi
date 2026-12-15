@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Commandes.Application\Commandes.Application.csproj" />
+    <ProjectReference Include="..\Commandes.Domain\Commandes.Domain.csproj" />
+  </ItemGroup>
+</Project>
