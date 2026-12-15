@@ -491,3 +491,8 @@ CLAUDE.md
 spec.md
 .claude/
 
+
+# Base SQLite locale de la demo
+*.db
+*.db-shm
+*.db-wal

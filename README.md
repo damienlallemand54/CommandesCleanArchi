@@ -26,6 +26,14 @@ dotnet test
 
 Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 
+## Lancer le formulaire de démo
+
+```
+dotnet run --project src/Commandes.Api
+```
+
+Puis ouvrir http://localhost:5080 : créer une commande, puis la consulter par son numéro. Les commandes sont stockées dans `src/Commandes.Api/commandes.db` (fichier SQLite local, ignoré par Git).
+
 ## Organisation
 
 | Projet | Rôle | Dépend de |
