@@ -26,32 +26,47 @@ dotnet test
 
 Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 
+## Tester le portail
+
+Les tests du portail (Vitest et Testing Library) se lancent à part, avec Node.js :
+
+```
+cd src/Mediatheques.Web
+npm install
+npm test
+```
+
 ## Lancer la démo
 
-La démo a besoin en plus de [Node.js](https://nodejs.org) (version 22 ou plus récente, vérifier avec `node --version`). Les tests, eux, n'en ont pas besoin.
+La démo a besoin en plus de [Node.js](https://nodejs.org) (version 22 ou plus récente, vérifier avec `node --version`). Les tests C#, eux, n'en ont pas besoin. Après le clone, installer une fois les paquets du portail :
 
-1. Compiler le portail (React), qui sort dans le `wwwroot` de l'Api :
+```
+cd src/Mediatheques.Web
+npm install
+```
 
-   ```
-   cd src/Mediatheques.Web
-   npm install
-   npm run build
-   cd ../..
-   ```
+**Dans VS Code** (extension C#) : onglet Run & Debug, configuration **Démo Médiathèques**, puis `F5`. L'Api démarre en debug, le portail tourne avec Vite (rechargement à chaud, appels `/api` relayés vers l'Api) et le navigateur s'ouvre sur http://localhost:5173.
 
-2. Lancer l'Api :
+**En ligne de commande** : compiler le portail dans le `wwwroot` de l'Api, puis lancer l'Api et ouvrir http://localhost:5080.
 
-   ```
-   dotnet run --project src/Mediatheques.Api
-   ```
+```
+cd src/Mediatheques.Web
+npm run build
+cd ../..
+dotnet run --project src/Mediatheques.Api
+```
 
-3. Ouvrir http://localhost:5080 : le portail de réservation du réseau des médiathèques. Choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
-
-Ou dans VS Code (extensions C#) : onglet Run & Debug, configuration **Démo Médiathèques**, puis `F5`. Le portail est compilé, l'Api démarre et le navigateur s'ouvre tout seul.
-
-Pour travailler sur le portail avec rechargement à chaud : laisser l'Api tourner, puis lancer `npm run dev` dans `src/Mediatheques.Web` et ouvrir l'adresse affichée (les appels `/api` sont relayés vers l'Api).
+Sur le portail : choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
 
 Les données sont stockées dans `src/Mediatheques.Api/mediatheques.db` (fichier SQLite local, ignoré par Git). Supprimer ce fichier remet la démo à son état de départ.
+
+## Publier
+
+```
+dotnet publish src/Mediatheques.Api -c Release -o publication
+```
+
+Le publish compile le portail (`npm ci` puis `npm run build`) et l'embarque dans `publication/wwwroot` : un seul dossier à déployer, lancé avec `dotnet Mediatheques.Api.dll`.
 
 ## Modules
 
