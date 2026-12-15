@@ -1,7 +1,7 @@
 namespace Reservations.Domain;
 
 /// <summary>Objets valeur du référentiel : un usager, une médiathèque du réseau, un livre du catalogue.</summary>
-public sealed record Usager(string Id, string Nom, Profil Profil, string MediathequeId);
+public sealed record Usager(string Id, string Nom, Profil Profil, string MediathequePrefereeId);
 
 public sealed record Mediatheque(string Id, string Nom);
 

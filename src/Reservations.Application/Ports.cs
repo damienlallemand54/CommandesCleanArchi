@@ -23,6 +23,8 @@ public interface IAnnuaireUsagers
     IReadOnlyList<Usager> Lister();
 
     Usager? Trouver(string id);
+
+    void Enregistrer(Usager usager);
 }
 
 /// <summary>Port sortant : stockage des réservations.</summary>

@@ -1,14 +1,16 @@
 // Portail de réservation de Léa.
 // Présentation uniquement : le plafond, les refus et les statuts viennent du serveur.
 //
-// Contrat attendu du serveur (étape 2 : à réaliser en clean architecture)
-//   GET  /api/usagers                          → [{ id, nom, profil, mediathequeId }]
-//   GET  /api/mediatheques                     → [{ id, nom }]
-//   GET  /api/livres?recherche=texte           → [{ id, titre, auteur, mediatheque: { id, nom } }]
-//   GET  /api/usagers/{id}/reservations        → { actives, plafond, reservations: [{ numero, livre: { titre, auteur }, retrait: { nom }, statut }] }
-//   POST /api/reservations                     { usagerId, livreId, mediathequeRetraitId }
-//                                              → 201 { acceptee: true, numero } | 422 { acceptee: false, motif }
-//   POST /api/reservations/{numero}/annulation → 200 | 422 { motif }
+// Contrat du serveur (module Réservations)
+//   GET  /api/usagers                                → [{ id, nom, profil, mediathequePrefereeId }]
+//   PUT  /api/usagers/{id}/mediatheque-preferee      { mediathequeId } → 200 | 404 | 422 { motif }
+//   GET  /api/mediatheques                           → [{ id, nom }]
+//   GET  /api/livres?recherche=texte                 → [{ id, titre, auteur, mediatheque: { id, nom } }]
+//   GET  /api/usagers/{id}/reservations              → { actives, plafond, reservations: [{ numero, livre: { titre, auteur }, retrait: { nom }, statut }] }
+//   POST /api/reservations                           { usagerId, livreId, mediathequeRetraitId? }
+//                                                    → 201 { acceptee: true, numero } | 422 { acceptee: false, motif }
+//                                                    (sans mediathequeRetraitId : retrait dans la médiathèque préférée)
+//   POST /api/reservations/{numero}/annulation       → 200 | 422 { motif }
 
 const PROFILS = { Etudiant: "profil étudiant", Enseignant: "profil enseignant" };
 const STATUTS = { Active: "Active", Retiree: "Retirée", Annulee: "Annulée" };
@@ -122,14 +124,18 @@ function creerLivre(livre) {
 
   const bouton = li.querySelector(".reserver");
   const choix = li.querySelector(".reservation-choix");
+  const resume = li.querySelector(".retrait-resume");
+  const autreLieu = li.querySelector(".retrait-choix");
   const retrait = li.querySelector(".retrait");
   const message = choix.querySelector(".message");
 
-  retrait.replaceChildren(
-    ...etat.mediatheques.map((m) => new Option(m.nom, m.id, false, m.id === usagerCourant()?.mediathequeId)),
-  );
-
   const ouvrir = (ouvert) => {
+    const prefere = usagerCourant()?.mediathequePrefereeId;
+    retrait.replaceChildren(...etat.mediatheques.map((m) => new Option(m.nom, m.id, false, m.id === prefere)));
+    li.querySelector(".retrait-nom").textContent = nomMediatheque(prefere);
+    resume.hidden = false;
+    autreLieu.hidden = true;
+
     choix.hidden = !ouvert;
     bouton.hidden = ouvert;
     li.classList.toggle("ouvert", ouvert);
@@ -138,6 +144,11 @@ function creerLivre(livre) {
 
   bouton.addEventListener("click", () => ouvrir(true));
   li.querySelector(".renoncer").addEventListener("click", () => ouvrir(false));
+  li.querySelector(".changer").addEventListener("click", () => {
+    resume.hidden = true;
+    autreLieu.hidden = false;
+    retrait.focus();
+  });
 
   choix.addEventListener("submit", async (evenement) => {
     evenement.preventDefault();
@@ -161,6 +172,38 @@ function creerLivre(livre) {
   return li;
 }
 
+// Ma médiathèque
+
+const nomMediatheque = (id) => etat.mediatheques.find((m) => m.id === id)?.nom ?? "";
+
+function afficherPreference() {
+  const usager = usagerCourant();
+  if (!usager) return;
+  $("ma-mediatheque").replaceChildren(
+    ...etat.mediatheques.map((m) => new Option(m.nom, m.id, false, m.id === usager.mediathequePrefereeId)),
+  );
+  afficherMessage($("message-preference"), "");
+}
+
+$("ma-mediatheque").addEventListener("change", async () => {
+  const usager = usagerCourant();
+  const mediathequeId = $("ma-mediatheque").value;
+  const { ok, corps } = await lireJson(`/api/usagers/${usager.id}/mediatheque-preferee`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ mediathequeId }),
+  });
+
+  if (!ok) {
+    afficherMessage($("message-preference"), texteMotif(corps?.motif), "erreur");
+    $("ma-mediatheque").value = usager.mediathequePrefereeId;
+    return;
+  }
+
+  usager.mediathequePrefereeId = mediathequeId;
+  afficherMessage($("message-preference"), "Vos prochains livres vous attendront ici", "ok");
+});
+
 // Démarrage
 
 async function demarrer() {
@@ -181,12 +224,14 @@ async function demarrer() {
   const memorise = localStorage.getItem("usager");
   if (etat.usagers.some((u) => u.id === memorise)) $("usager").value = memorise;
 
+  afficherPreference();
   await Promise.all([chargerReservations(), rechercher("")]);
 }
 
 $("usager").addEventListener("change", async () => {
   localStorage.setItem("usager", $("usager").value);
   afficherMessage($("message-reservations"), "");
+  afficherPreference();
   await Promise.all([chargerReservations(), rechercher($("recherche").value.trim())]);
 });
 

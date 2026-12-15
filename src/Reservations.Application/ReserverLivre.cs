@@ -12,7 +12,8 @@ public sealed class ReserverLivre(ICatalogue catalogue, IAnnuaireUsagers usagers
     {
         if (usagers.Trouver(demande.UsagerId) is not { } usager) return Refus(MotifRefusReservation.UsagerInconnu);
         if (catalogue.TrouverLivre(demande.LivreId) is null) return Refus(MotifRefusReservation.LivreInconnu);
-        if (catalogue.TrouverMediatheque(demande.MediathequeRetraitId) is null)
+        var retrait = demande.MediathequeRetraitId ?? usager.MediathequePrefereeId;
+        if (catalogue.TrouverMediatheque(retrait) is null)
             return Refus(MotifRefusReservation.MediathequeInconnue);
 
         var resultat = Reservation.Demander(
@@ -20,7 +21,7 @@ public sealed class ReserverLivre(ICatalogue catalogue, IAnnuaireUsagers usagers
             usager.Profil,
             depot.ListerPourUsager(usager.Id),
             demande.LivreId,
-            demande.MediathequeRetraitId);
+            retrait);
 
         if (!resultat.Acceptee) return Refus(resultat.Motif!.Value);
 

@@ -18,7 +18,8 @@ var consulterCommande = new ConsulterCommande(depotCommandes);
 
 // Module Réservations
 var catalogue = new CatalogueEnMemoire(ReseauDeDemo.Livres, ReseauDeDemo.Mediatheques);
-var annuaire = new AnnuaireUsagersEnMemoire(ReseauDeDemo.Usagers);
+var annuaire = new AnnuaireUsagersSqlite(connexion);
+annuaire.InitialiserSchema(ReseauDeDemo.Usagers);
 var depotReservations = new DepotReservationsSqlite(connexion);
 depotReservations.InitialiserSchema();
 
@@ -28,6 +29,7 @@ var rechercherLivres = new RechercherLivres(catalogue);
 var reserverLivre = new ReserverLivre(catalogue, annuaire, depotReservations);
 var consulterReservations = new ConsulterReservations(catalogue, annuaire, depotReservations);
 var annulerReservation = new AnnulerReservation(depotReservations);
+var choisirMediatheque = new ChoisirMediathequePreferee(catalogue, annuaire);
 
 // Situation de départ de la démo (slide 31), posée par les cas d'usage eux-mêmes, donc soumise aux règles.
 if (depotReservations.ListerPourUsager("lea").Count == 0)
@@ -60,6 +62,14 @@ app.MapGet("/api/usagers", () => listerUsagers.Executer());
 
 app.MapGet("/api/mediatheques", () => listerMediatheques.Executer());
 
+app.MapPut("/api/usagers/{id}/mediatheque-preferee", (string id, ChoixMediatheque choix) =>
+    choisirMediatheque.Executer(id, choix.MediathequeId) switch
+    {
+        null => Results.NotFound(),
+        { Accepte: true } resultat => Results.Ok(resultat),
+        var resultat => Results.UnprocessableEntity(resultat),
+    });
+
 app.MapGet("/api/livres", (string? recherche) => rechercherLivres.Executer(recherche ?? ""));
 
 app.MapGet("/api/usagers/{id}/reservations", (string id) =>
@@ -82,3 +92,6 @@ app.MapPost("/api/reservations/{numero:guid}/annulation", (Guid numero) =>
     });
 
 app.Run();
+
+/// <summary>Corps de la requête de changement de médiathèque préférée.</summary>
+internal sealed record ChoixMediatheque(string MediathequeId);

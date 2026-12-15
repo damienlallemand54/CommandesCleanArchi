@@ -35,6 +35,12 @@
     </section>
 
     <aside class="carte mes-reservations" aria-labelledby="titre-reservations">
+      <label class="preference">
+        <span>Ma médiathèque</span>
+        <select id="ma-mediatheque"></select>
+      </label>
+      <p id="message-preference" class="message preference-message" role="status" aria-live="polite"></p>
+
       <h2 id="titre-reservations">Mes réservations</h2>
       <div class="jauge" aria-live="polite">
         <p id="jauge-texte" class="jauge-texte"></p>
@@ -54,10 +60,16 @@
       </div>
       <button type="button" class="bouton-secondaire reserver">Réserver</button>
       <form class="reservation-choix" hidden>
-        <label>
-          <span>Retrait à</span>
-          <select class="retrait"></select>
-        </label>
+        <div class="retrait-zone">
+          <p class="retrait-resume">
+            À retirer à <strong class="retrait-nom"></strong>
+            <button type="button" class="bouton-texte petit changer">Changer</button>
+          </p>
+          <label class="retrait-choix" hidden>
+            <span>Retrait à</span>
+            <select class="retrait"></select>
+          </label>
+        </div>
         <div class="reservation-actions">
           <button type="button" class="bouton-texte petit renoncer">Retour</button>
           <button type="submit" class="bouton-principal">Confirmer la réservation</button>
