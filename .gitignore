@@ -499,3 +499,6 @@ spec.md
 
 # Front React compilé dans le wwwroot de l'Api (npm run build)
 src/Mediatheques.Api/wwwroot/
+
+# Sortie de dotnet publish (voir README)
+publication/

@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Démo Médiathèques",
+      "name": "Api",
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-api",
@@ -10,11 +10,26 @@
       "cwd": "${workspaceFolder}/src/Mediatheques.Api",
       "env": { "ASPNETCORE_ENVIRONMENT": "Development" },
       "console": "internalConsole",
-      "stopAtEntry": false,
+      "stopAtEntry": false
+    },
+    {
+      "name": "Portail (Vite)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}/src/Mediatheques.Web",
       "serverReadyAction": {
         "action": "openExternally",
-        "pattern": "Now listening on:\\s+(https?://\\S+)"
+        "pattern": "ready in",
+        "uriFormat": "http://localhost:5173"
       }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Démo Médiathèques",
+      "configurations": ["Api", "Portail (Vite)"],
+      "stopAll": true
     }
   ]
 }
