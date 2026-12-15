@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Commandes.Domain;
 
 /// <summary>Entité racine de l'agrégat Commande : identifiée par son Id, elle protège ses lignes et son statut.</summary>
