@@ -8,7 +8,14 @@ const mediatheques: Mediatheque[] = [
   { id: "tilleuls", nom: "Médiathèque des Tilleuls" },
   { id: "gare", nom: "Médiathèque de la Gare" },
 ]
-const livre: Livre = { id: "peste", titre: "La Peste", auteur: "Albert Camus", mediatheque: mediatheques[1] }
+const livre: Livre = {
+  id: "peste",
+  titre: "La Peste",
+  auteur: "Albert Camus",
+  isbn: "9782070360420",
+  couverture: null,
+  mediatheque: mediatheques[1],
+}
 
 function afficher(onReserver = vi.fn().mockResolvedValue({ acceptee: true })) {
   render(
@@ -40,6 +47,14 @@ describe("CarteLivre", () => {
 
     expect(onReserver).toHaveBeenCalledWith(livre, undefined)
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("indique l'ISBN de l'édition", async () => {
+    const { utilisateur } = afficher()
+
+    const fenetre = await ouvrir(utilisateur)
+
+    expect(fenetre.getByText("ISBN 9782070360420")).toBeInTheDocument()
   })
 
   it("permet de retirer ailleurs", async () => {

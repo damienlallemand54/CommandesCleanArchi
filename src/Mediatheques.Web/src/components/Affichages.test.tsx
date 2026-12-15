@@ -46,7 +46,7 @@ describe("BadgeStatut", () => {
 describe("LigneReservation", () => {
   const reservation: Reservation = {
     numero: "1",
-    livre: { titre: "Germinal", auteur: "Émile Zola" },
+    livre: { titre: "Germinal", auteur: "Émile Zola", couverture: null },
     retrait: { id: "tilleuls", nom: "Médiathèque des Tilleuls" },
     statut: "Active",
   }

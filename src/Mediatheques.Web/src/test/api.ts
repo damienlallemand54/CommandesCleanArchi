@@ -18,10 +18,10 @@ export const usagers: Usager[] = [
 const [tilleuls, gare, campus] = mediatheques
 
 export const livres: Livre[] = [
-  { id: "etranger", titre: "L'Étranger", auteur: "Albert Camus", mediatheque: gare },
-  { id: "peste", titre: "La Peste", auteur: "Albert Camus", mediatheque: campus },
-  { id: "miserables", titre: "Les Misérables", auteur: "Victor Hugo", mediatheque: tilleuls },
-  { id: "germinal", titre: "Germinal", auteur: "Émile Zola", mediatheque: tilleuls },
+  { id: "etranger", titre: "L'Étranger", auteur: "Albert Camus", isbn: "isbn-etranger", couverture: null, mediatheque: gare },
+  { id: "peste", titre: "La Peste", auteur: "Albert Camus", isbn: "isbn-peste", couverture: null, mediatheque: campus },
+  { id: "miserables", titre: "Les Misérables", auteur: "Victor Hugo", isbn: "isbn-miserables", couverture: null, mediatheque: tilleuls },
+  { id: "germinal", titre: "Germinal", auteur: "Émile Zola", isbn: "isbn-germinal", couverture: null, mediatheque: tilleuls },
 ]
 
 export const reservationsDeLea: ReservationsUsager = {
@@ -30,19 +30,19 @@ export const reservationsDeLea: ReservationsUsager = {
   reservations: [
     {
       numero: "r1",
-      livre: { titre: "Germinal", auteur: "Émile Zola" },
+      livre: { titre: "Germinal", auteur: "Émile Zola", couverture: null },
       retrait: tilleuls,
       statut: "Active",
     },
     {
       numero: "r2",
-      livre: { titre: "La Peste", auteur: "Albert Camus" },
+      livre: { titre: "La Peste", auteur: "Albert Camus", couverture: null },
       retrait: gare,
       statut: "Active",
     },
     {
       numero: "r3",
-      livre: { titre: "Les Misérables", auteur: "Victor Hugo" },
+      livre: { titre: "Les Misérables", auteur: "Victor Hugo", couverture: null },
       retrait: tilleuls,
       statut: "Annulee",
     },

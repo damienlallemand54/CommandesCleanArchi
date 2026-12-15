@@ -14,7 +14,7 @@ export function LigneReservation({ reservation, onAnnuler }: LigneReservationPro
   const active = statut === "Active"
   return (
     <li className="flex items-center gap-4 py-4">
-      <Couverture titre={livre.titre} vignette className={cn("w-10 shrink-0", !active && "opacity-45 grayscale")} />
+      <Couverture titre={livre.titre} image={livre.couverture} vignette className={cn("w-10 shrink-0", !active && "opacity-45 grayscale")} />
       <div className="min-w-0 flex-1">
         <p className="font-heading text-lg leading-snug font-semibold">{livre.titre}</p>
         <p className="text-sm">{livre.auteur}</p>

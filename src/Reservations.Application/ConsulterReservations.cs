@@ -3,7 +3,8 @@ using Reservations.Domain;
 
 namespace Reservations.Application;
 
-public sealed class ConsulterReservations(ICatalogue catalogue, IAnnuaireUsagers usagers, IDepotReservations depot)
+public sealed class ConsulterReservations(
+    ICatalogue catalogue, IAnnuaireUsagers usagers, IDepotReservations depot, ICouvertures couvertures)
 {
     /// <summary>Renvoie null si l'usager est inconnu.</summary>
     public ReservationsUsagerDto? Executer(string usagerId)
@@ -20,8 +21,8 @@ public sealed class ConsulterReservations(ICatalogue catalogue, IAnnuaireUsagers
                 .Select(r => new ReservationDto(
                     r.Id,
                     catalogue.TrouverLivre(r.LivreId) is { } l
-                        ? new LivreResumeDto(l.Titre, l.Auteur)
-                        : new LivreResumeDto(r.LivreId, ""),
+                        ? new LivreResumeDto(l.Titre, l.Auteur, couvertures.Adresse(l))
+                        : new LivreResumeDto(r.LivreId, "", null),
                     Conversions.Mediatheque(catalogue, r.MediathequeRetraitId),
                     r.Statut))
                 .ToList());

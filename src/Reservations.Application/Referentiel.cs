@@ -15,11 +15,12 @@ public sealed class ListerMediatheques(ICatalogue catalogue)
         catalogue.Mediatheques().Select(m => new MediathequeDto(m.Id, m.Nom)).ToList();
 }
 
-public sealed class RechercherLivres(ICatalogue catalogue)
+public sealed class RechercherLivres(ICatalogue catalogue, ICouvertures couvertures)
 {
     public IReadOnlyList<LivreDto> Executer(string texte) =>
         catalogue.Rechercher(texte ?? "")
-            .Select(l => new LivreDto(l.Id, l.Titre, l.Auteur, Conversions.Mediatheque(catalogue, l.MediathequeId)))
+            .Select(l => new LivreDto(
+                l.Id, l.Titre, l.Auteur, l.Isbn, couvertures.Adresse(l), Conversions.Mediatheque(catalogue, l.MediathequeId)))
             .ToList();
 }
 

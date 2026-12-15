@@ -1,21 +1,27 @@
-import type { CSSProperties } from "react"
+import { useState, type CSSProperties } from "react"
 import { nomSurCouverture, teinteCouverture } from "@/lib/couvertures"
 import { cn } from "@/lib/utils"
 
 interface CouvertureProps {
   titre: string
   auteur?: string
+  /** L'image de l'édition, quand on la connaît. */
+  image?: string | null
   /** Sans texte imprimé : la vignette d'une liste. */
   vignette?: boolean
   className?: string
 }
 
 /**
- * Une couverture typographique, comme une reliure de bibliothèque : une toile, un mors, le titre et l'auteur.
+ * La couverture d'un livre : l'image de l'édition, posée sur une couverture imprimée (toile, mors, titre, auteur).
+ * La couverture imprimée se voit pendant le chargement, et reste si l'image manque ou ne se charge pas (hors ligne).
  * Purement décorative : le titre et l'auteur sont toujours écrits à côté, pour tous.
  */
-export function Couverture({ titre, auteur, vignette = false, className }: CouvertureProps) {
+export function Couverture({ titre, auteur, image, vignette = false, className }: CouvertureProps) {
   const { toile, encre } = teinteCouverture(titre)
+  const [imageEnEchec, setImageEnEchec] = useState(false)
+  const [imageChargee, setImageChargee] = useState(false)
+
   return (
     <div
       aria-hidden
@@ -25,9 +31,6 @@ export function Couverture({ titre, auteur, vignette = false, className }: Couve
       )}
       style={{ backgroundColor: toile, color: encre }}
     >
-      {/* Le mors : le pli de la reliure, côté dos. */}
-      <span className="absolute inset-y-0 left-0 w-[5%] bg-black/10" />
-      <span className="absolute inset-y-0 left-[5%] w-px bg-black/20" />
       {!vignette && (
         <span className="flex h-full flex-col justify-between py-[12%] pr-[10%] pl-[16%]">
           <span className="font-heading text-[11.5cqw] leading-[1.08] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">
@@ -43,6 +46,23 @@ export function Couverture({ titre, auteur, vignette = false, className }: Couve
           )}
         </span>
       )}
+      {image && !imageEnEchec && (
+        <img
+          src={image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onLoad={() => setImageChargee(true)}
+          onError={() => setImageEnEchec(true)}
+          className={cn(
+            "absolute inset-0 size-full object-cover transition-opacity duration-500",
+            imageChargee ? "opacity-100" : "opacity-0",
+          )}
+        />
+      )}
+      {/* Le mors : le pli de la reliure, côté dos, par-dessus l'image comme sur un vrai livre. */}
+      <span className="absolute inset-y-0 left-0 w-[5%] bg-black/10" />
+      <span className="absolute inset-y-0 left-[5%] w-px bg-black/20" />
     </div>
   )
 }

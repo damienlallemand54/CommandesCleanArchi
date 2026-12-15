@@ -36,6 +36,7 @@ export function CarteLivre({ livre, className, style, ...reservation }: CarteLiv
         <Couverture
           titre={livre.titre}
           auteur={livre.auteur}
+          image={livre.couverture}
           className="transition-transform duration-300 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none"
         />
       </button>
@@ -79,12 +80,13 @@ function FenetreReservation({ livre, mediatheques, mediathequePrefereeId, onRese
     <Dialog open onOpenChange={(ouverte) => !ouverte && onFermer()}>
       <DialogContent className="gap-0 rounded-md p-0 sm:max-w-md">
         <div className="flex gap-5 p-6">
-          <Couverture titre={livre.titre} auteur={livre.auteur} className="w-24 shrink-0" />
+          <Couverture titre={livre.titre} auteur={livre.auteur} image={livre.couverture} className="w-24 shrink-0" />
           <DialogHeader className="min-w-0 gap-1 self-center text-left">
             <DialogTitle className="text-xl leading-tight font-semibold">Réserver « {livre.titre} »</DialogTitle>
             <DialogDescription>
               {livre.auteur}, en rayon à la {livre.mediatheque.nom}
             </DialogDescription>
+            <p className="text-xs text-muted-foreground tabular-nums">ISBN {livre.isbn}</p>
           </DialogHeader>
         </div>
 
