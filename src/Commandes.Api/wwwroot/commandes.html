@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commandes de livres · Réseau des médiathèques</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="entete">
+    <div class="entete-contenu">
+      <p class="surtitre">Réseau des médiathèques</p>
+      <h1>Commandes de livres</h1>
+    </div>
+  </header>
+
+  <main class="contenu">
+    <section class="carte" aria-labelledby="titre-creer">
+      <h2 id="titre-creer">Nouvelle commande</h2>
+      <p class="aide">Indiquez les livres à commander pour le réseau</p>
+
+      <form id="form-creer" novalidate>
+        <div class="lignes" role="table" aria-label="Livres de la commande">
+          <div class="lignes-tete" role="row">
+            <span role="columnheader">Livre</span>
+            <span role="columnheader" class="droite">Exemplaires</span>
+            <span role="columnheader" class="droite">Prix unitaire</span>
+            <span role="columnheader"><span class="invisible">Retirer</span></span>
+          </div>
+          <div id="lignes" role="rowgroup"></div>
+        </div>
+
+        <button type="button" id="ajouter" class="bouton-texte">Ajouter un livre</button>
+
+        <div class="actions">
+          <p id="message-creer" class="message" role="status" aria-live="polite"></p>
+          <button type="submit" class="bouton-principal">Passer la commande</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="carte" aria-labelledby="titre-suivre">
+      <h2 id="titre-suivre">Suivre une commande</h2>
+      <p class="aide">Retrouvez une commande avec son numéro</p>
+
+      <form id="form-suivre" class="recherche">
+        <label for="numero" class="invisible">Numéro de commande</label>
+        <input id="numero" name="numero" autocomplete="off" spellcheck="false" placeholder="Numéro de commande">
+        <button type="submit" class="bouton-secondaire">Rechercher</button>
+      </form>
+      <p id="message-suivre" class="message" role="status" aria-live="polite"></p>
+
+      <article id="bon" class="bon" hidden aria-labelledby="bon-titre">
+        <header class="bon-tete">
+          <h3 id="bon-titre">Bon de commande</h3>
+          <button type="button" id="copier" class="bouton-texte petit">Copier le numéro</button>
+        </header>
+        <p id="bon-numero" class="bon-numero"></p>
+
+        <ol id="bon-etapes" class="etapes" aria-label="Avancement">
+          <li data-statut="Creee">Créée</li>
+          <li data-statut="Payee">Payée</li>
+          <li data-statut="Expediee">Expédiée</li>
+        </ol>
+        <p id="bon-annulee" class="annulee" hidden>Commande annulée</p>
+
+        <ul id="bon-livres" class="bon-livres"></ul>
+
+        <div class="bon-total">
+          <span>Total</span>
+          <span id="bon-total" class="chiffres"></span>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <template id="modele-ligne">
+    <div class="ligne" role="row">
+      <input class="livre" role="cell" placeholder="Titre ou ISBN" aria-label="Livre">
+      <input class="exemplaires chiffres" role="cell" type="number" min="1" step="1" value="1" aria-label="Nombre d'exemplaires">
+      <input class="prix chiffres" role="cell" type="number" min="0" step="0.01" placeholder="0,00 €" aria-label="Prix unitaire en euros">
+      <button type="button" class="retirer" aria-label="Retirer ce livre">×</button>
+    </div>
+  </template>
+
+  <script src="commandes.js"></script>
+</body>
+</html>

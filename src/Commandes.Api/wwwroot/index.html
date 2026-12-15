@@ -3,90 +3,81 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Commandes</title>
+  <title>Réserver un livre · Réseau des médiathèques</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="entete">
-    <div class="entete-gauche">
-      <span class="marque">CMD</span>
-      <h1>Commandes</h1>
+    <div class="entete-contenu entete-portail">
+      <div>
+        <p class="surtitre">Réseau des médiathèques</p>
+        <h1>Trouver et réserver un livre</h1>
+      </div>
+      <label class="profil">
+        <span>Vous êtes</span>
+        <select id="usager" aria-label="Choisir l'usager"></select>
+      </label>
     </div>
-    <p class="meta">Démo locale<span class="sep">/</span>SQLite</p>
   </header>
 
-  <main class="grille">
-    <section class="bloc" aria-labelledby="titre-creer">
-      <div class="bloc-tete">
-        <span class="num">01</span>
-        <h2 id="titre-creer">Nouvelle commande</h2>
-      </div>
-
-      <form id="form-creer" novalidate>
-        <table class="lignes">
-          <thead>
-            <tr>
-              <th scope="col">Produit</th>
-              <th scope="col" class="n">Qté</th>
-              <th scope="col" class="n">Prix unitaire</th>
-              <th scope="col"><span class="invisible">Retirer</span></th>
-            </tr>
-          </thead>
-          <tbody id="lignes"></tbody>
-        </table>
-
-        <button type="button" id="ajouter" class="ajouter">+ Ajouter une ligne</button>
-
-        <div class="pied-form">
-          <p id="message-creer" class="message" role="status" aria-live="polite"></p>
-          <button type="submit" class="principal">Créer la commande</button>
-        </div>
-      </form>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-consulter">
-      <div class="bloc-tete">
-        <span class="num">02</span>
-        <h2 id="titre-consulter">Consulter</h2>
-      </div>
-
-      <form id="form-consulter">
-        <label for="numero" class="etiquette">Numéro de commande</label>
-        <div class="champ-groupe">
-          <input id="numero" name="numero" autocomplete="off" spellcheck="false"
-                 placeholder="Collez un numéro">
-          <button type="submit" class="secondaire">Chercher</button>
-        </div>
-        <p id="message-consulter" class="message" role="status" aria-live="polite"></p>
+  <main class="contenu portail">
+    <section aria-labelledby="titre-recherche">
+      <h2 id="titre-recherche" class="invisible">Rechercher un livre</h2>
+      <form id="form-recherche" class="recherche-livre" role="search">
+        <label for="recherche" class="invisible">Titre ou auteur</label>
+        <input id="recherche" type="search" placeholder="Titre ou auteur" autocomplete="off">
+        <button type="submit" class="bouton-principal">Rechercher</button>
       </form>
 
-      <article id="ticket" class="ticket" hidden>
-        <div class="ticket-tete">
-          <span class="etiquette">Commande</span>
-          <span id="ticket-statut" class="statut"></span>
-        </div>
-        <p id="ticket-numero" class="ticket-numero mono"></p>
-        <ul id="ticket-lignes" class="ticket-lignes"></ul>
-        <div class="ticket-total">
-          <span>Total</span>
-          <span id="ticket-total" class="mono"></span>
-        </div>
-        <button type="button" id="copier" class="ajouter">Copier le numéro</button>
-      </article>
+      <p id="resume" class="aide resume" aria-live="polite"></p>
+      <p id="message-recherche" class="message" role="status" aria-live="polite"></p>
+      <ul id="livres" class="livres"></ul>
     </section>
+
+    <aside class="carte mes-reservations" aria-labelledby="titre-reservations">
+      <h2 id="titre-reservations">Mes réservations</h2>
+      <div class="jauge" aria-live="polite">
+        <p id="jauge-texte" class="jauge-texte"></p>
+        <div class="jauge-barre"><span id="jauge-remplie"></span></div>
+      </div>
+      <p id="message-reservations" class="message" role="status" aria-live="polite"></p>
+      <ul id="reservations" class="reservations"></ul>
+    </aside>
   </main>
 
-  <footer class="pied">
-    Les règles vivent dans le Domain, cette page ne calcule rien
-  </footer>
+  <template id="modele-livre">
+    <li class="livre carte">
+      <div class="livre-infos">
+        <h3 class="livre-titre"></h3>
+        <p class="livre-auteur"></p>
+        <p class="livre-lieu"></p>
+      </div>
+      <button type="button" class="bouton-secondaire reserver">Réserver</button>
+      <form class="reservation-choix" hidden>
+        <label>
+          <span>Retrait à</span>
+          <select class="retrait"></select>
+        </label>
+        <div class="reservation-actions">
+          <button type="button" class="bouton-texte petit renoncer">Retour</button>
+          <button type="submit" class="bouton-principal">Confirmer la réservation</button>
+        </div>
+        <p class="message" role="status" aria-live="polite"></p>
+      </form>
+    </li>
+  </template>
 
-  <template id="modele-ligne">
-    <tr>
-      <td><input class="produit" placeholder="Réf. produit" aria-label="Produit"></td>
-      <td class="n"><input class="quantite mono" type="number" min="1" step="1" value="1" aria-label="Quantité"></td>
-      <td class="n"><input class="prix mono" type="number" min="0" step="0.01" placeholder="0,00" aria-label="Prix unitaire en euros"></td>
-      <td class="n"><button type="button" class="retirer" aria-label="Retirer la ligne">×</button></td>
-    </tr>
+  <template id="modele-reservation">
+    <li class="reservation">
+      <div>
+        <p class="reservation-titre"></p>
+        <p class="reservation-retrait"></p>
+      </div>
+      <div class="reservation-droite">
+        <span class="badge"></span>
+        <button type="button" class="bouton-texte petit annuler" hidden>Annuler</button>
+      </div>
+    </li>
   </template>
 
   <script src="app.js"></script>
