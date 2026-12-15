@@ -198,13 +198,14 @@ export function Accueil() {
 function Etagere({ livres }: { livres: Livre[] }) {
   return (
     <div aria-hidden className="relative hidden h-[22rem] self-end lg:block">
-      <div className="absolute inset-x-5 bottom-3 top-0 flex items-end gap-[3px]">
+      {/* Rognés au ras de la planche, et seulement en bas : les livres sortent de derrière elle, et se soulèvent librement au survol. */}
+      <div className="absolute inset-x-5 bottom-3 top-0 flex items-end gap-[3px] [clip-path:inset(-4rem_-1rem_0_-1rem)]">
         {livres.map((livre, i) => (
           <DosDeLivre
             key={livre.id}
             titre={livre.titre}
             auteur={livre.auteur}
-            className="transition-transform duration-300 ease-out hover:-translate-y-4 motion-reduce:transition-none motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-8 motion-safe:fill-mode-both motion-safe:duration-700"
+            className="transition-transform duration-300 ease-out hover:-translate-y-4 motion-reduce:transition-none motion-safe:animate-in motion-safe:slide-in-from-bottom-full motion-safe:fill-mode-both motion-safe:duration-700 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ flex: `${ETAGERE[i].largeur} 1 0`, minWidth: 0, height: ETAGERE[i].hauteur, animationDelay: `${i * 70}ms` }}
           />
         ))}

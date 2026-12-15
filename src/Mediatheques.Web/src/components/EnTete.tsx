@@ -1,4 +1,5 @@
 import { Link, NavLink } from "react-router"
+import { Logo } from "@/components/Logo"
 import { MenuUsager } from "@/components/MenuUsager"
 import { PastilleMediatheque } from "@/components/PastilleMediatheque"
 import { Button } from "@/components/ui/button"
@@ -69,21 +70,5 @@ export function EnTete() {
         </div>
       </div>
     </header>
-  )
-}
-
-/** Le signe du réseau : un livre ouvert. Le même que l'icône de l'onglet. */
-function Logo() {
-  return (
-    <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-      <rect width="32" height="32" rx="5" className="fill-primary" />
-      <path
-        d="M8 9.5c3-1 5.5-.6 8 1v13c-2.5-1.6-5-2-8-1zM24 9.5c-3-1-5.5-.6-8 1v13c2.5-1.6 5-2 8-1z"
-        fill="none"
-        className="stroke-primary-foreground"
-        strokeWidth="1.6"
-        strokeLinejoin="round"
-      />
-    </svg>
   )
 }

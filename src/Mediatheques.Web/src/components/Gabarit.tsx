@@ -1,5 +1,6 @@
 import { Outlet } from "react-router"
 import { EnTete } from "@/components/EnTete"
+import { PiedDePage } from "@/components/PiedDePage"
 import { SERVICE_INDISPONIBLE } from "@/lib/libelles"
 import { usePortail } from "@/portail/contexte"
 
@@ -17,11 +18,7 @@ export function Gabarit() {
           <Outlet />
         )}
       </main>
-      <footer className="border-t">
-        <div className="mx-auto max-w-6xl px-5 py-6 text-sm sm:px-8">
-          <span className="font-heading font-semibold text-foreground">Réseau des médiathèques</span>
-        </div>
-      </footer>
+      <PiedDePage />
     </div>
   )
 }

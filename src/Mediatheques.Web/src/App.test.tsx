@@ -79,6 +79,26 @@ describe("en-tête", () => {
   })
 })
 
+describe("pied de page", () => {
+  const pied = () => within(screen.getByRole("contentinfo"))
+
+  it("mène aux pages du portail", async () => {
+    afficher("/")
+
+    expect(pied().getByRole("link", { name: "Accueil" })).toHaveAttribute("href", "/")
+    expect(pied().getByRole("link", { name: "Catalogue" })).toHaveAttribute("href", "/catalogue")
+    expect(pied().getByRole("link", { name: "Mes réservations" })).toHaveAttribute("href", "/mon-espace")
+  })
+
+  it("crédite les couvertures, et rien d'autre", async () => {
+    afficher("/")
+
+    expect(pied().getByRole("link", { name: "Open Library" })).toHaveAttribute("href", "https://openlibrary.org")
+    expect(pied().queryByText(/Literata|démonstration/)).not.toBeInTheDocument()
+    expect(await screen.findAllByText("Médiathèque du Campus")).toHaveLength(1)
+  })
+})
+
 describe("sans être connecté", () => {
   it("propose de se connecter, sans compteur ni médiathèque", async () => {
     const { serveur } = afficher("/", { connecte: null })
@@ -149,8 +169,8 @@ describe("accueil", () => {
     afficher("/")
 
     expect(await screen.findByText(/4 titres/)).toBeInTheDocument()
-    expect(screen.getByRole("heading", { name: "Les médiathèques du réseau" })).toBeInTheDocument()
-    expect(await screen.findByText("Médiathèque du Campus")).toBeInTheDocument()
+    const reseau = within(screen.getByRole("region", { name: "Les médiathèques du réseau" }))
+    expect(await reseau.findByText("Médiathèque du Campus")).toBeInTheDocument()
   })
 
   it("rappelle à l'usager où il en est", async () => {
