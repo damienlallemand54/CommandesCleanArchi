@@ -53,7 +53,13 @@ cd ../..
 dotnet run --project src/Mediatheques.Api
 ```
 
-Sur le portail : choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
+Le portail a trois pages. L'usager se choisit en haut à droite : Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10.
+
+- **Accueil** (`/`) : recherche, idées d'auteurs, où en est l'usager, livres en rayon et médiathèques du réseau.
+- **Catalogue** (`/catalogue?q=…`) : recherche pendant la saisie (la touche `/` amène dans le champ), réservation dans une fenêtre, retrait dans la médiathèque préférée ou ailleurs.
+- **Mon espace** (`/mon-espace`) : réservations en cours et historique, annulation, choix de la médiathèque préférée.
+
+Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
 
 Les données sont stockées dans `src/Mediatheques.Api/mediatheques.db` (fichier SQLite local, ignoré par Git). Supprimer ce fichier remet la démo à son état de départ.
 
@@ -95,6 +101,6 @@ Les dépendances pointent toujours vers le centre (Domain), et aucun module ne r
 
 .NET 11, C#, xUnit v3 (Microsoft.Testing.Platform). Version du SDK fixée par `global.json`.
 
-Portail : React 19, TypeScript, Vite, Tailwind CSS et composants shadcn/ui restylés aux couleurs du réseau. Les composants sont écrits une fois et réutilisés (`src/Mediatheques.Web/src/components`), et tous les appels au serveur passent par un seul client typé (`src/api`).
+Portail : React 19, TypeScript, Vite, React Router, Tailwind CSS et composants shadcn/ui restylés aux couleurs du réseau. Polices Literata (titres) et Atkinson Hyperlegible Next (texte), embarquées avec le portail : rien n'est chargé depuis un service extérieur. Les composants sont écrits une fois et réutilisés (`src/Mediatheques.Web/src/components`), et tous les appels au serveur passent par un seul client typé (`src/api`).
 
 Stockage : SQLite (Microsoft.Data.Sqlite + Dapper, SQL écrit à la main). SQLite est embarqué dans un paquet NuGet, rien à installer.

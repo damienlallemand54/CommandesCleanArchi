@@ -11,20 +11,25 @@ interface SelecteurUsagerProps {
 /** Choix de l'usager, en attendant l'authentification (séance du 18/01). */
 export function SelecteurUsager({ usagers, usagerId, onChange }: SelecteurUsagerProps) {
   return (
-    <div className="grid gap-1.5 sm:min-w-64">
-      <span className="text-sm opacity-80">Vous êtes</span>
-      <Select value={usagerId} onValueChange={onChange}>
-        <SelectTrigger aria-label="Choisir l'usager" className="w-full border-transparent bg-card text-foreground">
+    <Select value={usagerId} onValueChange={onChange}>
+      <SelectTrigger
+        aria-label="Choisir l'usager"
+        className="h-10 gap-2.5 rounded-full border-border bg-card pr-3 pl-1.5 shadow-none data-[size=default]:h-10"
+      >
+        <span aria-hidden className="grid size-7 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+          {usagers.find((u) => u.id === usagerId)?.nom.at(0)}
+        </span>
+        <span className="hidden sm:inline">
           <SelectValue placeholder="Choisir un usager" />
-        </SelectTrigger>
-        <SelectContent>
-          {usagers.map((u) => (
-            <SelectItem key={u.id} value={u.id}>
-              {u.nom}, {PROFILS[u.profil]}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
+        </span>
+      </SelectTrigger>
+      <SelectContent align="end">
+        {usagers.map((u) => (
+          <SelectItem key={u.id} value={u.id}>
+            {u.nom}, {PROFILS[u.profil]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }

@@ -1,23 +1,73 @@
-import type { ReactNode } from "react"
+import { Link, NavLink } from "react-router"
+import { SelecteurUsager } from "@/components/SelecteurUsager"
+import { compter } from "@/lib/libelles"
+import { cn } from "@/lib/utils"
+import { usePortail } from "@/portail/contexte"
 
-interface EnTeteProps {
-  surtitre: string
-  titre: string
-  /** Contenu aligné à droite : sélecteur d'usager, actions… */
-  children?: ReactNode
-}
+const lien = ({ isActive }: { isActive: boolean }) =>
+  cn(
+    "relative inline-flex h-16 items-center gap-2 text-[0.95rem] text-muted-foreground transition-colors hover:text-foreground",
+    "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:scale-x-0 after:bg-primary after:transition-transform",
+    isActive && "text-foreground after:scale-x-100",
+  )
 
-/** Bandeau de page, commun au portail et au futur back office. */
-export function EnTete({ surtitre, titre, children }: EnTeteProps) {
+/** L'en-tête commune du portail : le réseau, la navigation, l'usager. */
+export function EnTete() {
+  const { usagers, usager, changerUsager, reservations } = usePortail()
+  const actives = reservations?.actives
+
   return (
-    <header className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-8 sm:flex-row sm:items-end sm:justify-between sm:px-8">
-        <div>
-          <p className="text-sm opacity-80">{surtitre}</p>
-          <h1 className="mt-1 text-3xl font-semibold sm:text-4xl">{titre}</h1>
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 sm:gap-8 sm:px-8">
+        <Link to="/" aria-label="Réseau des médiathèques, accueil" className="flex items-center gap-2.5">
+          <Logo />
+          <span className="hidden font-heading text-lg leading-none font-semibold sm:block">
+            Réseau des médiathèques
+          </span>
+        </Link>
+
+        <nav aria-label="Navigation principale" className="flex gap-4 whitespace-nowrap sm:gap-6">
+          <NavLink to="/catalogue" className={lien}>
+            Catalogue
+          </NavLink>
+          <NavLink
+            to="/mon-espace"
+            className={lien}
+            aria-label={actives === undefined ? "Mes réservations" : `Mes réservations, ${compter(actives, "active")}`}
+          >
+            <span className="sm:hidden">Réservations</span>
+            <span className="hidden sm:inline">Mes réservations</span>
+            {actives !== undefined && (
+              <span
+                key={actives}
+                className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground tabular-nums motion-safe:animate-in motion-safe:zoom-in-50"
+              >
+                {actives}
+              </span>
+            )}
+          </NavLink>
+        </nav>
+
+        <div className="ml-auto">
+          {usagers && <SelecteurUsager usagers={usagers} usagerId={usager?.id} onChange={changerUsager} />}
         </div>
-        {children}
       </div>
     </header>
+  )
+}
+
+/** Le signe du réseau : un livre ouvert. Le même que l'icône de l'onglet. */
+function Logo() {
+  return (
+    <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
+      <rect width="32" height="32" rx="5" className="fill-primary" />
+      <path
+        d="M8 9.5c3-1 5.5-.6 8 1v13c-2.5-1.6-5-2-8-1zM24 9.5c-3-1-5.5-.6-8 1v13c2.5-1.6 5-2 8-1z"
+        fill="none"
+        className="stroke-primary-foreground"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+    </svg>
   )
 }

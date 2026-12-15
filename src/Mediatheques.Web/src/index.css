@@ -5,11 +5,15 @@
 /* Pas de mode sombre : les styles dark: des composants ne s'appliquent qu'avec une classe .dark, jamais posée. */
 @custom-variant dark (&:is(.dark *));
 
-/* Direction graphique du réseau des médiathèques : papier, encre, vert de bibliothèque, titres en serif. */
+/*
+  Direction graphique du réseau des médiathèques : papier, encre, vert de bibliothèque.
+  Titres en Literata (un serif dessiné pour la lecture), texte en Atkinson Hyperlegible Next
+  (dessinée pour la lisibilité). Coins nets, une seule couleur d'accent pour l'interface.
+*/
 
 @theme inline {
-  --font-sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --font-heading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --font-heading: "Literata Variable", Georgia, serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -36,26 +40,26 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: #f6f3ec;
-  --foreground: #1e2622;
-  --card: #fffdf8;
-  --card-foreground: #1e2622;
-  --popover: #fffdf8;
-  --popover-foreground: #1e2622;
+  --radius: 0.3rem;
+  --background: #f5f2eb;
+  --foreground: #16201b;
+  --card: #fbf9f4;
+  --card-foreground: #16201b;
+  --popover: #fbf9f4;
+  --popover-foreground: #16201b;
   --primary: #1f5641;
-  --primary-foreground: #fbfaf6;
-  --secondary: #e4ede7;
+  --primary-foreground: #f8f6f0;
+  --secondary: #e3ebe5;
   --secondary-foreground: #1f5641;
-  --muted: #efeae0;
-  --muted-foreground: #66706a;
-  --accent: #e4ede7;
+  --muted: #ebe6db;
+  --muted-foreground: #5b6660;
+  --accent: #e3ebe5;
   --accent-foreground: #17432f;
   --destructive: #a3361f;
-  --border: #ddd6c8;
-  --input: #d3cab8;
+  --border: #dcd4c4;
+  --input: #cfc5b1;
   --ring: #1f5641;
-  --papier-fonce: #ece6d9;
+  --papier-fonce: #ebe5d8;
 }
 
 @layer base {
@@ -64,11 +68,16 @@
   }
   html {
     @apply font-sans;
+    font-optical-sizing: auto;
   }
   body {
     @apply bg-background text-foreground antialiased;
   }
   h1, h2, h3 {
     font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
   }
 }

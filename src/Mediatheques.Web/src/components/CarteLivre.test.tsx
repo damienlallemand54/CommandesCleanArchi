@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 import type { Livre, Mediatheque } from "@/api/types"
@@ -17,72 +17,72 @@ function afficher(onReserver = vi.fn().mockResolvedValue({ acceptee: true })) {
   return { onReserver, utilisateur: userEvent.setup() }
 }
 
+async function ouvrir(utilisateur: ReturnType<typeof userEvent.setup>) {
+  await utilisateur.click(screen.getByRole("button", { name: "Réserver La Peste" }))
+  return within(await screen.findByRole("dialog", { name: "Réserver « La Peste »" }))
+}
+
 describe("CarteLivre", () => {
   it("présente le livre et où il est en rayon", () => {
     afficher()
 
     expect(screen.getByRole("heading", { name: "La Peste" })).toBeInTheDocument()
     expect(screen.getByText("Albert Camus")).toBeInTheDocument()
-    expect(screen.getByText(/En rayon : Médiathèque de la Gare/)).toBeInTheDocument()
+    expect(screen.getByText("En rayon à la Médiathèque de la Gare")).toBeInTheDocument()
   })
 
   it("propose par défaut le retrait dans la médiathèque préférée", async () => {
-    const { utilisateur } = afficher()
-
-    await utilisateur.click(screen.getByRole("button", { name: "Réserver" }))
-
-    expect(screen.getByText("Médiathèque des Tilleuls")).toBeInTheDocument()
-    expect(screen.queryByRole("combobox")).not.toBeInTheDocument()
-  })
-
-  it("réserve sans préciser de lieu quand on garde la médiathèque préférée", async () => {
     const { onReserver, utilisateur } = afficher()
 
-    await utilisateur.click(screen.getByRole("button", { name: "Réserver" }))
-    await utilisateur.click(screen.getByRole("button", { name: "Confirmer la réservation" }))
+    const fenetre = await ouvrir(utilisateur)
+    expect(fenetre.getByText("Médiathèque des Tilleuls")).toBeInTheDocument()
+    await utilisateur.click(fenetre.getByRole("button", { name: "Confirmer la réservation" }))
 
     expect(onReserver).toHaveBeenCalledWith(livre, undefined)
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 
-  it("« Changer » permet de retirer ailleurs", async () => {
+  it("permet de retirer ailleurs", async () => {
     const { onReserver, utilisateur } = afficher()
 
-    await utilisateur.click(screen.getByRole("button", { name: "Réserver" }))
-    await utilisateur.click(screen.getByRole("button", { name: "Changer" }))
-    await utilisateur.click(screen.getByRole("combobox", { name: "Retrait à" }))
+    const fenetre = await ouvrir(utilisateur)
+    await utilisateur.click(fenetre.getByRole("button", { name: "Retirer ailleurs" }))
+    await utilisateur.click(fenetre.getByRole("combobox", { name: "Retrait à" }))
     await utilisateur.click(await screen.findByRole("option", { name: "Médiathèque de la Gare" }))
-    await utilisateur.click(screen.getByRole("button", { name: "Confirmer la réservation" }))
+    await utilisateur.click(fenetre.getByRole("button", { name: "Confirmer la réservation" }))
 
     expect(onReserver).toHaveBeenCalledWith(livre, "gare")
   })
 
-  it("se referme quand la réservation est acceptée", async () => {
-    const { utilisateur } = afficher()
-
-    await utilisateur.click(screen.getByRole("button", { name: "Réserver" }))
-    await utilisateur.click(screen.getByRole("button", { name: "Confirmer la réservation" }))
-
-    expect(screen.getByRole("button", { name: "Réserver" })).toBeInTheDocument()
-  })
-
-  it("affiche le refus dans la carte et reste ouverte", async () => {
-    const refus = "Vous avez déjà 5 réservations actives, le maximum pour votre profil"
+  it("affiche le refus et reste ouverte", async () => {
+    const refus = "Vous avez déjà une réservation active pour ce livre"
     const { utilisateur } = afficher(vi.fn().mockResolvedValue({ acceptee: false, message: refus }))
 
-    await utilisateur.click(screen.getByRole("button", { name: "Réserver" }))
-    await utilisateur.click(screen.getByRole("button", { name: "Confirmer la réservation" }))
+    const fenetre = await ouvrir(utilisateur)
+    await utilisateur.click(fenetre.getByRole("button", { name: "Confirmer la réservation" }))
 
-    expect(screen.getByRole("alert")).toHaveTextContent(refus)
-    expect(screen.getByRole("button", { name: "Confirmer la réservation" })).toBeInTheDocument()
+    expect(await fenetre.findByRole("alert")).toHaveTextContent(refus)
+    expect(screen.getByRole("dialog")).toBeInTheDocument()
   })
 
-  it("« Retour » referme sans réserver", async () => {
+  it("se referme sans réserver", async () => {
     const { onReserver, utilisateur } = afficher()
 
-    await utilisateur.click(screen.getByRole("button", { name: "Réserver" }))
-    await utilisateur.click(screen.getByRole("button", { name: "Retour" }))
+    const fenetre = await ouvrir(utilisateur)
+    await utilisateur.click(fenetre.getByRole("button", { name: "Annuler" }))
 
     expect(onReserver).not.toHaveBeenCalled()
-    expect(screen.getByRole("button", { name: "Réserver" })).toBeInTheDocument()
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+
+  it("repart du lieu préféré à la réouverture", async () => {
+    const { utilisateur } = afficher()
+
+    let fenetre = await ouvrir(utilisateur)
+    await utilisateur.click(fenetre.getByRole("button", { name: "Retirer ailleurs" }))
+    await utilisateur.click(fenetre.getByRole("button", { name: "Annuler" }))
+    fenetre = await ouvrir(utilisateur)
+
+    expect(fenetre.queryByRole("combobox")).not.toBeInTheDocument()
   })
 })

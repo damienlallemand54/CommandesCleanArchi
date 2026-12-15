@@ -91,6 +91,11 @@ app.MapPost("/api/reservations/{numero:guid}/annulation", (Guid numero) =>
         var resultat => Results.UnprocessableEntity(resultat),
     });
 
+// Le portail gère ses propres adresses (/catalogue, /mon-espace) : toute autre adresse lui est confiée,
+// sauf sous /api, où une route inconnue reste une 404.
+app.MapFallback("/api/{**reste}", () => Results.NotFound());
+app.MapFallbackToFile("index.html");
+
 app.Run();
 
 /// <summary>Corps de la requête de changement de médiathèque préférée.</summary>
