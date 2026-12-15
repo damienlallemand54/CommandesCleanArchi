@@ -19,10 +19,10 @@ export function MonEspace() {
           <div className="mt-10 max-w-xl border-t pt-8">
             <p className="font-heading text-2xl">Connectez-vous pour voir vos réservations</p>
             <p className="mt-3 text-muted-foreground">
-              Vous retrouverez ici les livres qui vous attendent, et ceux que vous avez déjà empruntés.
+              Vous retrouverez ici vos réservations en cours et passées.
             </p>
             <Button onClick={() => exigerConnexion()} className="mt-6 h-10 rounded-full px-5">
-              Choisir un compte
+              Se connecter
             </Button>
           </div>
         )}

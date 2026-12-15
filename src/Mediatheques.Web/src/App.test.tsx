@@ -137,7 +137,7 @@ describe("sans être connecté", () => {
     const { utilisateur } = afficher("/mon-espace", { connecte: null })
 
     expect(await screen.findByText("Connectez-vous pour voir vos réservations")).toBeInTheDocument()
-    await utilisateur.click(screen.getByRole("button", { name: "Choisir un compte" }))
+    await utilisateur.click(within(screen.getByRole("main")).getByRole("button", { name: "Se connecter" }))
     await utilisateur.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /Léa/ }))
 
     expect(await screen.findByRole("region", { name: "En cours" })).toBeInTheDocument()

@@ -65,10 +65,7 @@ export function Accueil() {
       <section className="border-b">
         <div className="mx-auto grid max-w-6xl items-end gap-12 px-5 pt-14 pb-0 sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:pt-20">
           <div className="pb-14 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-700 lg:pb-20">
-            <p className="text-sm font-semibold tracking-[0.16em] text-primary uppercase">
-              {mediatheques.length} médiathèques, un seul catalogue
-            </p>
-            <h1 className="mt-5 text-[clamp(2.6rem,5.4vw,4.4rem)] leading-[1.02] font-medium tracking-[-0.025em]">
+            <h1 className="text-[clamp(2.6rem,5.4vw,4.4rem)] leading-[1.02] font-medium tracking-[-0.025em]">
               Trouvez un livre, retirez-le où vous voulez
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground">
@@ -166,7 +163,7 @@ export function Accueil() {
             Les médiathèques du réseau
           </h2>
           <p className="mt-3 max-w-xl text-muted-foreground">
-            Un livre peut être en rayon dans l'une et vous attendre dans une autre : c'est vous qui choisissez.
+            Un livre en rayon dans une médiathèque peut être retiré dans n'importe quelle autre du réseau.
           </p>
           <ul className="mt-10 grid border-t border-l sm:grid-cols-2 lg:grid-cols-3">
             {mediatheques.map((mediatheque) => {
