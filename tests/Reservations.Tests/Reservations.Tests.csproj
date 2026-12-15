@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Reservations.Domain\Reservations.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Reservations.Application\Reservations.Application.csproj" />
+    <ProjectReference Include="..\..\src\Reservations.Infrastructure\Reservations.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
