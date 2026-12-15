@@ -1,14 +1,23 @@
 import type { StatutReservation } from "@/api/types"
-import { Badge } from "@/components/ui/badge"
 import { STATUTS } from "@/lib/libelles"
 import { cn } from "@/lib/utils"
 
 const COULEURS: Record<StatutReservation, string> = {
-  Active: "bg-secondary text-secondary-foreground",
-  Retiree: "bg-muted text-muted-foreground",
-  Annulee: "bg-destructive/10 text-destructive",
+  Active: "text-primary before:bg-primary",
+  Retiree: "text-muted-foreground before:bg-muted-foreground",
+  Annulee: "text-destructive before:bg-destructive",
 }
 
+/** Le statut d'une réservation : un mot et une pastille, sans fond. */
 export function BadgeStatut({ statut }: { statut: StatutReservation }) {
-  return <Badge className={cn("rounded-full border-transparent", COULEURS[statut])}>{STATUTS[statut]}</Badge>
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide uppercase before:size-1.5 before:rounded-full",
+        COULEURS[statut],
+      )}
+    >
+      {STATUTS[statut]}
+    </span>
+  )
 }

@@ -53,7 +53,17 @@ cd ../..
 dotnet run --project src/Mediatheques.Api
 ```
 
-Sur le portail : choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
+Le portail a trois pages, ouvertes à tous. Réserver demande d'être connecté : en attendant l'authentification (séance du 18/01), on choisit un compte de démonstration, sans mot de passe. Léa a le profil étudiant (plafond de 5), Sam le profil enseignant (plafond de 10).
+
+- **Accueil** (`/`) : recherche, idées d'auteurs, où en est l'usager, livres en rayon à sa médiathèque et médiathèques du réseau.
+- **Catalogue** (`/catalogue?q=…`) : 52 livres réels, recherche pendant la saisie (la touche `/` amène dans le champ), réservation dans une fenêtre, retrait dans la médiathèque de l'usager ou ailleurs. Sans connexion, « Réserver » invite à se connecter puis reprend la réservation.
+- **Mon espace** (`/mon-espace`) : réservations en cours et historique, annulation.
+
+Une fois connecté, l'en-tête montre la médiathèque de l'usager (on en change d'un clic) et un menu pour se déconnecter.
+
+Les couvertures viennent d'Open Library (Internet Archive), chargées par le navigateur : le dépôt ne contient aucune image. Sans réseau, chaque livre garde une couverture imprimée à son titre.
+
+Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
 
 Les données sont stockées dans `src/Mediatheques.Api/mediatheques.db` (fichier SQLite local, ignoré par Git). Supprimer ce fichier remet la démo à son état de départ.
 
@@ -95,6 +105,6 @@ Les dépendances pointent toujours vers le centre (Domain), et aucun module ne r
 
 .NET 11, C#, xUnit v3 (Microsoft.Testing.Platform). Version du SDK fixée par `global.json`.
 
-Portail : React 19, TypeScript, Vite, Tailwind CSS et composants shadcn/ui restylés aux couleurs du réseau. Les composants sont écrits une fois et réutilisés (`src/Mediatheques.Web/src/components`), et tous les appels au serveur passent par un seul client typé (`src/api`).
+Portail : React 19, TypeScript, Vite, React Router, Tailwind CSS et composants shadcn/ui restylés aux couleurs du réseau. Polices Literata (titres) et Atkinson Hyperlegible Next (texte), embarquées avec le portail : rien n'est chargé depuis un service extérieur. Les composants sont écrits une fois et réutilisés (`src/Mediatheques.Web/src/components`), et tous les appels au serveur passent par un seul client typé (`src/api`).
 
 Stockage : SQLite (Microsoft.Data.Sqlite + Dapper, SQL écrit à la main). SQLite est embarqué dans un paquet NuGet, rien à installer.

@@ -14,21 +14,23 @@ public class CasUsageReservationsTests
 
     private static readonly Livre[] Livres =
     [
-        new("L1", "L'Étranger", "Albert Camus", "m2"),
-        new("L2", "Les Misérables", "Victor Hugo", "m1"),
-        new("L3", "Notre-Dame de Paris", "Victor Hugo", "m2"),
-        new("L4", "Germinal", "Émile Zola", "m1"),
-        new("L5", "Candide", "Voltaire", "m2"),
-        new("L6", "Bel-Ami", "Guy de Maupassant", "m1"),
-        new("L7", "Madame Bovary", "Gustave Flaubert", "m2"),
+        new("L1", "L'Étranger", "Albert Camus", "m2", "9782070360024"),
+        new("L2", "Les Misérables", "Victor Hugo", "m1", "9782070102648"),
+        new("L3", "Notre-Dame de Paris", "Victor Hugo", "m2", "9791041415311"),
+        new("L4", "Germinal", "Émile Zola", "m1", "9782253004226"),
+        new("L5", "Candide", "Voltaire", "m2", "9798756217643"),
+        new("L6", "Bel-Ami", "Guy de Maupassant", "m1", "9791041410736"),
+        new("L7", "Thérèse Desqueyroux", "François Mauriac", "m2", "9782253004219"),
     ];
 
     private readonly CatalogueEnMemoire _catalogue = new(Livres, [Tilleuls, Gare]);
     private readonly AnnuaireUsagersEnMemoire _usagers = new([Lea, Sam]);
     private readonly DepotReservationsEnMemoire _depot = new();
+    private readonly CouverturesFixes _couvertures = new(new() { ["9782070360024"] = "https://couvertures.test/etranger.jpg" });
 
     private ReserverLivre Reserver() => new(_catalogue, _usagers, _depot);
-    private ConsulterReservations Consulter() => new(_catalogue, _usagers, _depot);
+    private ConsulterReservations Consulter() => new(_catalogue, _usagers, _depot, _couvertures);
+    private RechercherLivres Rechercher() => new(_catalogue, _couvertures);
 
     private ResultatReservation Reserver(string usager, string livre, string retrait = "m1") =>
         Reserver().Executer(new DemandeReservation(usager, livre, retrait));
@@ -223,7 +225,7 @@ public class CasUsageReservationsTests
     [InlineData("introuvable", 0)]
     public void La_recherche_porte_sur_le_titre_et_l_auteur_sans_tenir_compte_des_accents(string texte, int attendus)
     {
-        var resultats = new RechercherLivres(_catalogue).Executer(texte);
+        var resultats = Rechercher().Executer(texte);
 
         Assert.Equal(attendus, resultats.Count);
     }
@@ -231,9 +233,37 @@ public class CasUsageReservationsTests
     [Fact]
     public void Un_resultat_indique_la_mediatheque_ou_le_livre_est_en_rayon()
     {
-        var livre = Assert.Single(new RechercherLivres(_catalogue).Executer("Camus"));
+        var livre = Assert.Single(Rechercher().Executer("Camus"));
 
         Assert.Equal("L1", livre.Id);
         Assert.Equal("Médiathèque de la Gare", livre.Mediatheque.Nom);
+    }
+    [Fact]
+    public void Un_resultat_donne_l_isbn_et_l_adresse_de_la_couverture()
+    {
+        var livre = Assert.Single(Rechercher().Executer("Camus"));
+
+        Assert.Equal("9782070360024", livre.Isbn);
+        Assert.Equal("https://couvertures.test/etranger.jpg", livre.Couverture);
+    }
+
+    [Fact]
+    public void Un_livre_sans_couverture_connue_n_en_a_pas()
+    {
+        Assert.Null(Assert.Single(Rechercher().Executer("Germinal")).Couverture);
+    }
+
+    [Fact]
+    public void Une_reservation_porte_la_couverture_de_son_livre()
+    {
+        Reserver("lea", "L1");
+
+        Assert.Equal("https://couvertures.test/etranger.jpg", Assert.Single(Consulter().Executer("lea")!.Reservations).Livre.Couverture);
+    }
+
+    /// <summary>Double de test : des couvertures connues d'avance, par ISBN.</summary>
+    private sealed class CouverturesFixes(Dictionary<string, string> adresses) : ICouvertures
+    {
+        public string? Adresse(Livre livre) => adresses.GetValueOrDefault(livre.Isbn);
     }
 }

@@ -1,11 +1,23 @@
+import { Route, Routes } from "react-router"
+import { Gabarit } from "@/components/Gabarit"
 import { Toaster } from "@/components/ui/sonner"
-import { PortailUsager } from "@/pages/PortailUsager"
+import { Accueil } from "@/pages/Accueil"
+import { Catalogue } from "@/pages/Catalogue"
+import { MonEspace } from "@/pages/MonEspace"
+import { FournisseurPortail } from "@/portail/FournisseurPortail"
 
+/** Le portail de Léa (slide 3) : l'accueil, le catalogue, son espace. Le routeur est fourni par main.tsx (ou par les tests). */
 export default function App() {
   return (
-    <>
-      <PortailUsager />
+    <FournisseurPortail>
+      <Routes>
+        <Route element={<Gabarit />}>
+          <Route index element={<Accueil />} />
+          <Route path="catalogue" element={<Catalogue />} />
+          <Route path="mon-espace" element={<MonEspace />} />
+        </Route>
+      </Routes>
       <Toaster position="bottom-right" richColors={false} />
-    </>
+    </FournisseurPortail>
   )
 }

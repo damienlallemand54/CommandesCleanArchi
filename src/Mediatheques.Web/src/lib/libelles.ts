@@ -31,3 +31,8 @@ export function texteRefus(motif: MotifRefus | undefined, plafond: number): stri
 }
 
 export const SERVICE_INDISPONIBLE = "Le service ne répond pas, réessayez dans un instant"
+
+/** « 1 titre », « 4 titres » */
+export function compter(nombre: number, singulier: string, pluriel = `${singulier}s`): string {
+  return `${nombre} ${nombre > 1 ? pluriel : singulier}`
+}

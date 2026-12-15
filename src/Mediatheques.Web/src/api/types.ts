@@ -28,12 +28,15 @@ export interface Livre {
   id: string
   titre: string
   auteur: string
+  isbn: string
+  /** Adresse de l'image de couverture ; null si elle n'est pas connue. */
+  couverture: string | null
   mediatheque: Mediatheque
 }
 
 export interface Reservation {
   numero: string
-  livre: { titre: string; auteur: string }
+  livre: { titre: string; auteur: string; couverture: string | null }
   retrait: Mediatheque
   statut: StatutReservation
 }

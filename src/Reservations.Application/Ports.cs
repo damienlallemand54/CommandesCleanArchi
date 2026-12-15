@@ -37,3 +37,10 @@ public interface IDepotReservations
     /// <summary>Toutes les réservations de l'usager, dans l'ordre où elles ont été faites.</summary>
     IReadOnlyList<Reservation> ListerPourUsager(string usagerId);
 }
+
+/// <summary>Port sortant : l'image de couverture d'un livre, fournie par un service extérieur.</summary>
+public interface ICouvertures
+{
+    /// <summary>Adresse de l'image, ou null si ce livre n'a pas de couverture connue.</summary>
+    string? Adresse(Livre livre);
+}

@@ -5,4 +5,5 @@ public sealed record Usager(string Id, string Nom, Profil Profil, string Mediath
 
 public sealed record Mediatheque(string Id, string Nom);
 
-public sealed record Livre(string Id, string Titre, string Auteur, string MediathequeId);
+/// <summary>Un livre du catalogue, identifié dans le monde par son ISBN-13.</summary>
+public sealed record Livre(string Id, string Titre, string Auteur, string MediathequeId, string Isbn);
