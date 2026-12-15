@@ -502,3 +502,6 @@ src/Mediatheques.Api/wwwroot/
 
 # Sortie de dotnet publish (voir README)
 publication/
+
+# Notes de sessions (personnelles)
+notes-sessions/
