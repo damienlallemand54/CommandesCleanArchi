@@ -41,3 +41,5 @@ Les dépendances pointent toujours vers le centre (Domain).
 ## Stack technique
 
 .NET 11, C#, xUnit v3 (Microsoft.Testing.Platform). Version du SDK fixée par `global.json`.
+
+Stockage : SQLite (Microsoft.Data.Sqlite + Dapper, SQL écrit à la main). SQLite est embarqué dans un paquet NuGet, rien à installer.

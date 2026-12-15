@@ -31,6 +31,10 @@ public sealed class Commande
         return ResultatCreation.Acceptee(new Commande(Guid.NewGuid(), copie, StatutCommande.Creee));
     }
 
+    /// <summary>Reconstruit une commande déjà validée et enregistrée (utilisé par les dépôts à la relecture).</summary>
+    public static Commande Reconstituer(Guid id, IEnumerable<LigneCommande> lignes, StatutCommande statut) =>
+        new(id, lignes.ToList().AsReadOnly(), statut);
+
     // R3 et R4 : chaîne stricte créée → payée → expédiée, annulation avant expédition seulement.
     public ResultatTransition Payer() => PasserA(StatutCommande.Payee, depuis: [StatutCommande.Creee]);
 

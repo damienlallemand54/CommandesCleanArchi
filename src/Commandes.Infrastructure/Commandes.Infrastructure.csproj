@@ -3,4 +3,8 @@
     <ProjectReference Include="..\Commandes.Application\Commandes.Application.csproj" />
     <ProjectReference Include="..\Commandes.Domain\Commandes.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.100" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+  </ItemGroup>
 </Project>
