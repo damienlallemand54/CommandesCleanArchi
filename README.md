@@ -28,15 +28,28 @@ Résultat attendu : `Réussite!` (ou `Passed!`), avec 0 échec.
 
 ## Lancer la démo
 
-```
-dotnet run --project src/Mediatheques.Api
-```
+La démo a besoin en plus de [Node.js](https://nodejs.org) (version 22 ou plus récente, vérifier avec `node --version`). Les tests, eux, n'en ont pas besoin.
 
-Puis ouvrir http://localhost:5080 : le portail de réservation du réseau des médiathèques. Choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
+1. Compiler le portail (React), qui sort dans le `wwwroot` de l'Api :
 
-Le formulaire du service Commandes reste disponible sur http://localhost:5080/commandes.html.
+   ```
+   cd src/Mediatheques.Web
+   npm install
+   npm run build
+   cd ../..
+   ```
 
-Ou dans VS Code (extension C#) : onglet Run & Debug, configuration **Démo Médiathèques**, puis `F5`. Le navigateur s'ouvre tout seul.
+2. Lancer l'Api :
+
+   ```
+   dotnet run --project src/Mediatheques.Api
+   ```
+
+3. Ouvrir http://localhost:5080 : le portail de réservation du réseau des médiathèques. Choisir l'usager en haut à droite (Léa, profil étudiant, plafond de 5 ; Sam, profil enseignant, plafond de 10) et sa médiathèque préférée, chercher un livre par titre ou auteur, le réserver (retrait dans la médiathèque préférée, modifiable pour chaque réservation), suivre et annuler ses réservations. Au premier lancement, Léa a déjà 4 réservations actives et une annulée (slide 31).
+
+Ou dans VS Code (extensions C#) : onglet Run & Debug, configuration **Démo Médiathèques**, puis `F5`. Le portail est compilé, l'Api démarre et le navigateur s'ouvre tout seul.
+
+Pour travailler sur le portail avec rechargement à chaud : laisser l'Api tourner, puis lancer `npm run dev` dans `src/Mediatheques.Web` et ouvrir l'adresse affichée (les appels `/api` sont relayés vers l'Api).
 
 Les données sont stockées dans `src/Mediatheques.Api/mediatheques.db` (fichier SQLite local, ignoré par Git). Supprimer ce fichier remet la démo à son état de départ.
 
@@ -59,7 +72,8 @@ Un monolithe modulaire (slide 39) : deux modules indépendants, un seul déploie
 | `src/Reservations.Domain` | Règles des réservations (quota, doublon) | rien |
 | `src/Reservations.Application` | Cas d'usage, ports (catalogue, usagers, dépôt), DTO | Reservations.Domain |
 | `src/Reservations.Infrastructure` | Catalogue de démo, annuaire des usagers et dépôt de réservations, en mémoire et SQLite | Reservations.Application, Reservations.Domain |
-| `src/Mediatheques.Api` | Racine de composition (`Program.cs`), routes, pages web | tous |
+| `src/Mediatheques.Api` | Racine de composition (`Program.cs`), routes, sert le portail compilé | tous |
+| `src/Mediatheques.Web` | Portail React (TypeScript, Vite, shadcn/ui), client de l'API | l'API HTTP seulement |
 | `tests/Commandes.Tests` | Tests du module Commandes | les projets Commandes |
 | `tests/Reservations.Tests` | Tests du module Réservations | les projets Reservations |
 
@@ -68,5 +82,7 @@ Les dépendances pointent toujours vers le centre (Domain), et aucun module ne r
 ## Stack technique
 
 .NET 11, C#, xUnit v3 (Microsoft.Testing.Platform). Version du SDK fixée par `global.json`.
+
+Portail : React 19, TypeScript, Vite, Tailwind CSS et composants shadcn/ui restylés aux couleurs du réseau. Les composants sont écrits une fois et réutilisés (`src/Mediatheques.Web/src/components`), et tous les appels au serveur passent par un seul client typé (`src/api`).
 
 Stockage : SQLite (Microsoft.Data.Sqlite + Dapper, SQL écrit à la main). SQLite est embarqué dans un paquet NuGet, rien à installer.

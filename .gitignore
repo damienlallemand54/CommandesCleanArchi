@@ -496,3 +496,6 @@ spec.md
 *.db
 *.db-shm
 *.db-wal
+
+# Front React compilé dans le wwwroot de l'Api (npm run build)
+src/Mediatheques.Api/wwwroot/
