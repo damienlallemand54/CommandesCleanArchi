@@ -45,6 +45,7 @@ export function Catalogue() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+      <title>Catalogue</title>
       <h1 className="text-4xl font-medium tracking-[-0.02em] sm:text-5xl">Catalogue</h1>
       <ChampRecherche
         valeur={texte}

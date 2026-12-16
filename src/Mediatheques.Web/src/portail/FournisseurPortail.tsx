@@ -60,6 +60,11 @@ export function FournisseurPortail({ children }: { children: ReactNode }) {
     reservations: usager ? reservations.donnees : undefined,
     indisponible: usagers.enErreur || mediatheques.enErreur,
 
+    reessayer() {
+      usagers.recharger()
+      mediatheques.recharger()
+    },
+
     seConnecter,
 
     seDeconnecter() {

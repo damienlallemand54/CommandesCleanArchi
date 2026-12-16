@@ -59,11 +59,13 @@ describe("LigneReservation", () => {
     expect(screen.getByText("À retirer à la Médiathèque des Tilleuls")).toBeInTheDocument()
   })
 
-  it("permet d'annuler une réservation active", async () => {
+  it("demande confirmation avant d'annuler une réservation active", async () => {
     const onAnnuler = vi.fn()
     render(<LigneReservation reservation={reservation} onAnnuler={onAnnuler} />)
 
     await userEvent.click(screen.getByRole("button", { name: "Annuler Germinal" }))
+    expect(onAnnuler).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("button", { name: "Annuler la réservation" }))
 
     expect(onAnnuler).toHaveBeenCalledWith(reservation)
   })

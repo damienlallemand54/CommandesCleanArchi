@@ -1,6 +1,17 @@
 import type { Reservation } from "@/api/types"
 import { BadgeStatut } from "@/components/BadgeStatut"
 import { Couverture } from "@/components/Couverture"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -25,15 +36,35 @@ export function LigneReservation({ reservation, onAnnuler }: LigneReservationPro
       <div className="flex shrink-0 flex-col items-end gap-2">
         <BadgeStatut statut={statut} />
         {active && (
-          <Button
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground hover:bg-destructive/8 hover:text-destructive"
-            aria-label={`Annuler ${livre.titre}`}
-            onClick={() => onAnnuler(reservation)}
-          >
-            Annuler
-          </Button>
+          // Une annulation ne se rattrape pas : on la fait confirmer, le focus sur le choix sans risque.
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:bg-destructive/8 hover:text-destructive"
+                aria-label={`Annuler ${livre.titre}`}
+              >
+                Annuler
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent className="rounded-md">
+              <AlertDialogHeader>
+                <AlertDialogTitle className="font-heading text-xl font-medium">
+                  Annuler la réservation de « {livre.titre} » ?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  Le livre ne vous attendra plus à la {retrait.nom}. Pour le retrouver, il faudra le réserver à nouveau.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel className="h-10 px-4">Garder ma réservation</AlertDialogCancel>
+                <AlertDialogAction variant="destructive" className="h-10 px-4" onClick={() => onAnnuler(reservation)}>
+                  Annuler la réservation
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         )}
       </div>
     </li>
